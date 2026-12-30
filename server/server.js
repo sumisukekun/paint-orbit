@@ -58,17 +58,17 @@ const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
 function game(c, m) { // 端末からの動き。不正な値は捨て、届いた順に全員へ同じ順番で配る
   const r = c.room; if (!r || r.state !== 'play') return;
   const mine = t => Number.isInteger(t) && t >= 1 && t <= 4 && r.owner[t] === c.id, out = { t: 'm', f: c.id };
-  if (Array.isArray(m.k)) out.k = m.k.slice(0, 4).filter(k => Array.isArray(k) && k.length === 12 && k.every(v => num(v, -400, 400)) && mine(k[0]));
+  if (Array.isArray(m.k)) out.k = m.k.slice(0, 4).filter(k => Array.isArray(k) && k.length === 12 && k.every(v => num(v, -600, 600)) && mine(k[0]));
   if (Array.isArray(m.s)) {
     out.s = [];
     for (const s of m.s.slice(0, 40)) {
-      if (!Array.isArray(s) || s.length !== 6 || !mine(s[0]) || !Number.isInteger(s[1]) || !num(s[1], 0, 2) || !num(s[5], 1, 9.5) || ![2, 3, 4].every(i => num(s[i], -1.01, 1.01))) continue;
+      if (!Array.isArray(s) || s.length !== 6 || !mine(s[0]) || !Number.isInteger(s[1]) || !num(s[1], 0, 2) || !num(s[5], 1, 17) || ![2, 3, 4].every(i => num(s[i], -1.01, 1.01))) continue;
       const l = Math.hypot(s[2], s[3], s[4]); if (l < 0.98 || l > 1.02) continue;
       if (c.budget <= 0) break; c.budget--; r.sim.paint(s[1], [s[2], s[3], s[4]], s[5], s[0]); out.s.push(s);
     }
   }
-  if (Array.isArray(m.b)) out.b = m.b.slice(0, 4).filter(b => Array.isArray(b) && b.length === 9 && b.every(v => num(v, -400, 400)) && mine(b[0]) && Number.isInteger(b[1]) && num(b[1], 0, 2));
-  if (Array.isArray(m.x)) out.x = m.x.slice(0, 4).filter(x => Array.isArray(x) && x.length === 2 && x.every(v => Number.isInteger(v) && v >= 0 && v < 8));
+  if (Array.isArray(m.b)) out.b = m.b.slice(0, 4).filter(b => Array.isArray(b) && b.length === 9 && b.every(v => num(v, -600, 600)) && mine(b[0]) && Number.isInteger(b[1]) && num(b[1], 0, 2));
+  if (Array.isArray(m.x)) out.x = m.x.slice(0, 4).filter(x => Array.isArray(x) && x.length === 2 && x.every(v => Number.isInteger(v) && v >= 0 && v < 16));
   cast(r, out);
 }
 wss.on('connection', c => {

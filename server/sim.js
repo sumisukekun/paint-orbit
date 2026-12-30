@@ -10,7 +10,7 @@ for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) {
   const n = Math.sin(x * 31 + y * 17) * Math.sin(y * 37 - z * 13) * 0.5 + Math.sin(z * 53 + x * 29) * Math.sin(x * 47 - y * 41) * 0.5;
   edge[j * TW + i] = Math.pow(1 + 0.22 * n, 2);
 }
-const PLANETS = [{ R: 27, pts: 3, c: [0, 0, 0] }, { R: 21, pts: 2, c: [78, 16, -22] }, { R: 16, pts: 1, c: [18, -10, -78] }];
+const PLANETS = [{ R: 85, pts: 3, c: [0, 0, 0] }, { R: 77, pts: 2, c: [214, 44, -60] }, { R: 69, pts: 1, c: [50, -28, -214] }];
 const HOLE_DIR = PLANETS.map((p, i) => {
   const d = [0, 0, 0]; PLANETS.forEach((q, j) => { if (i !== j) for (let k = 0; k < 3; k++) d[k] += p.c[k] - q.c[k]; });
   const l = Math.hypot(...d); return d.map(v => v / l);

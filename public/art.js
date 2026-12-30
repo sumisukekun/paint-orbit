@@ -242,7 +242,7 @@ const FAR={
 };
 function train(){ // 星間ハイウェイを流れる船団
   const g=new T.Group(),cars=[0,1,2,3,4,5].map(i=>{const b=B().a(cone(1.2,6,5),0x2c3350,[0,0,1],[1.57,0,0]).a(box(5,.25,1.8),0x3d4468,[0,0,-1]).a(box(.25,1.8,1.4),0x3d4468,[0,.8,-1.6]),q=B(),c=i%2?0x4fd8ff:0xff4f9a;[-1,1].forEach(s=>q.a(cone(.4,9+i%3*3,8),c,[s*1.1,0,-6.5-i%3*1.5],[-1.57,0,0]));const m=new T.Group();m.add(b.mesh(.08),q.mesh(0,FLAT));g.add(m);return m;});
-  return {g,update(t){cars.forEach((m,i)=>{const P=a=>[34+Math.cos(a)*108,22+Math.sin(a*2)*26+(i%2)*5,-33+Math.sin(a)*(108+(i%3)*5)],a=t*.3-i*.09;m.position.set(...P(a));m.lookAt(...P(a+.01));});}};
+  return {g,update(t){cars.forEach((m,i)=>{const P=a=>[88+Math.cos(a)*292,30+Math.sin(a*2)*45+(i%2)*9,-91+Math.sin(a)*(292+(i%3)*9)],a=t*.2-i*.08;m.scale.setScalar(2.2);m.position.set(...P(a));m.lookAt(...P(a+.01));});}};
 }
 /* ---------- VOID：色を喰うブラックホール ---------- */
 function gokkun(){
