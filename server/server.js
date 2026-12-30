@@ -9,7 +9,7 @@ const { Sim } = require('./sim');
 const PORT = +process.env.PORT || 3400, HOST = process.env.HOST || '127.0.0.1';
 const GAME = +process.env.GAME_TIME || 120, WAIT = +process.env.QUICK_WAIT || 15, HOLE_AT = +process.env.HOLE_AT || 38;
 const MAX_CONN = 400, PUB = path.join(__dirname, '..', 'public');
-const FILES = { '/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/art.js': ['art.js', 'text/javascript; charset=utf-8'] };
+const FILES = { '/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/art.js': ['art.js', 'text/javascript; charset=utf-8'], '/music.js': ['music.js', 'text/javascript; charset=utf-8'] };
 
 const rooms = new Map(); let nextId = 1;
 const server = http.createServer((req, res) => {
