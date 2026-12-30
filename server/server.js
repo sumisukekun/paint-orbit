@@ -1,0 +1,93 @@
+'use strict';
+/* PAINT ORBIT オンライン対戦サーバー
+ * 役割：部屋分け・合図・メッセージの順番付け・塗りの集計と勝敗。
+ * 自分のマシンの動きは各端末が計算し、CPUの動きは「ホスト」の端末が計算する。 */
+const http = require('http'), fs = require('fs'), path = require('path');
+const { WebSocketServer } = require('ws');
+const { Sim } = require('./sim');
+
+const PORT = +process.env.PORT || 3400, HOST = process.env.HOST || '127.0.0.1';
+const GAME = +process.env.GAME_TIME || 120, WAIT = +process.env.QUICK_WAIT || 15, HOLE_AT = +process.env.HOLE_AT || 38;
+const MAX_CONN = 400, PUB = path.join(__dirname, '..', 'public');
+const FILES = { '/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/art.js': ['art.js', 'text/javascript; charset=utf-8'] };
+
+const rooms = new Map(); let nextId = 1;
+const server = http.createServer((req, res) => {
+  const u = req.url.split('?')[0];
+  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ ok: true, game: 'paint-orbit', rooms: rooms.size, players: wss.clients.size })); }
+  const f = FILES[u]; if (!f) { res.writeHead(404); return res.end('not found'); }
+  fs.readFile(path.join(PUB, f[0]), (e, b) => { if (e) { res.writeHead(500); return res.end(); } res.writeHead(200, { 'content-type': f[1], 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' }); res.end(b); });
+});
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8192 });
+
+const send = (c, o) => { if (c.readyState === 1 && c.bufferedAmount < 262144) c.send(typeof o === 'string' ? o : JSON.stringify(o)); };
+const cast = (r, o) => { const s = JSON.stringify(o); r.players.forEach(p => send(p, s)); };
+const lobby = r => cast(r, { t: 'room', code: r.code, pub: r.pub, host: r.players[0] && r.players[0].id, in: r.pub && r.startAt ? Math.max(0, Math.ceil((r.startAt - Date.now()) / 1000)) : null, players: r.players.map(p => ({ id: p.id, team: p.team })) });
+const owners = r => { const h = r.players[0].id, o = [0, h, h, h, h]; r.players.forEach(p => { o[p.team] = p.id; }); r.owner = o; return o; };
+
+function makeRoom(pub) {
+  let code; do { code = String(1000 + Math.floor(Math.random() * 9000)); } while (rooms.has(code));
+  const r = { code, pub, players: [], state: 'lobby', startAt: 0, timers: [] }; rooms.set(code, r); return r;
+}
+function enter(c, r, team) {
+  leave(c); const used = r.players.map(p => p.team);
+  c.team = used.includes(team) ? [1, 2, 3, 4].find(t => !used.includes(t)) : team; // 同じキャラは1人まで
+  c.room = r; r.players.push(c); if (r.pub && !r.startAt) r.startAt = Date.now() + WAIT * 1000;
+  lobby(r); if (r.pub && r.players.length === 4) r.startAt = Math.min(r.startAt, Date.now() + 2000);
+}
+function leave(c) {
+  const r = c.room; if (!r) return; c.room = null; r.players = r.players.filter(p => p !== c);
+  if (!r.players.length) { r.timers.forEach(clearTimeout); rooms.delete(r.code); return; }
+  if (r.state === 'play') cast(r, { t: 'own', o: owners(r), left: c.team }); else lobby(r);
+}
+function start(r) {
+  if (r.state !== 'lobby' || !r.players.length) return;
+  r.state = 'play'; r.startAt = 0; r.sim = new Sim(); r.hole = Math.floor(Math.random() * 3);
+  cast(r, { t: 'go', o: owners(r), humans: r.players.map(p => p.team), time: GAME, holeAt: HOLE_AT });
+  const at = (s, f) => r.timers.push(setTimeout(() => { if (rooms.get(r.code) === r && r.sim) f(); }, s * 1000)), T0 = 3;
+  r.t0 = Date.now() + T0 * 1000;
+  for (let s = 5; s < GAME; s += 5) at(T0 + s, () => cast(r, { t: 'c', left: (r.t0 + GAME * 1000 - Date.now()) / 1000 }));
+  const H = T0 + GAME - HOLE_AT; at(H, () => cast(r, { t: 'hole', p: r.hole }));
+  for (let g = 1; g <= 16; g++) at(H + 3 + g * 0.25, () => { const lim = 1 - 2.05 * g / 16; r.sim.erase(r.hole, lim); cast(r, { t: 'e', p: r.hole, lim }); });
+  at(T0 + GAME, () => {
+    cast(r, { t: 'end', counts: r.sim.counts }); r.sim = null; r.state = 'lobby'; r.timers.forEach(clearTimeout); r.timers = [];
+    if (r.pub) { r.players.slice().forEach(p => { p.room = null; }); r.players = []; rooms.delete(r.code); } else lobby(r);
+  });
+}
+const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
+function game(c, m) { // 端末からの動き。不正な値は捨て、届いた順に全員へ同じ順番で配る
+  const r = c.room; if (!r || r.state !== 'play') return;
+  const mine = t => Number.isInteger(t) && t >= 1 && t <= 4 && r.owner[t] === c.id, out = { t: 'm', f: c.id };
+  if (Array.isArray(m.k)) out.k = m.k.slice(0, 4).filter(k => Array.isArray(k) && k.length === 12 && k.every(v => num(v, -400, 400)) && mine(k[0]));
+  if (Array.isArray(m.s)) {
+    out.s = [];
+    for (const s of m.s.slice(0, 40)) {
+      if (!Array.isArray(s) || s.length !== 6 || !mine(s[0]) || !Number.isInteger(s[1]) || !num(s[1], 0, 2) || !num(s[5], 1, 9.5) || ![2, 3, 4].every(i => num(s[i], -1.01, 1.01))) continue;
+      const l = Math.hypot(s[2], s[3], s[4]); if (l < 0.98 || l > 1.02) continue;
+      if (c.budget <= 0) break; c.budget--; r.sim.paint(s[1], [s[2], s[3], s[4]], s[5], s[0]); out.s.push(s);
+    }
+  }
+  if (Array.isArray(m.b)) out.b = m.b.slice(0, 4).filter(b => Array.isArray(b) && b.length === 9 && b.every(v => num(v, -400, 400)) && mine(b[0]) && Number.isInteger(b[1]) && num(b[1], 0, 2));
+  if (Array.isArray(m.x)) out.x = m.x.slice(0, 4).filter(x => Array.isArray(x) && x.length === 2 && x.every(v => Number.isInteger(v) && v >= 0 && v < 8));
+  cast(r, out);
+}
+wss.on('connection', c => {
+  if (wss.clients.size > MAX_CONN) return c.close(1013, 'full');
+  c.id = nextId++; c.alive = true; c.budget = 300; c.msgs = 0; c.on('pong', () => { c.alive = true; }); c.on('error', () => {}); c.on('close', () => leave(c));
+  c.on('message', d => {
+    if (++c.msgs > 60) return; let m; try { m = JSON.parse(d); } catch (e) { return; } if (!m || typeof m !== 'object') return;
+    const team = [1, 2, 3, 4].includes(m.team) ? m.team : 1;
+    if (m.t === 'm') return game(c, m);
+    if (m.t === 'quick') return enter(c, [...rooms.values()].find(r => r.pub && r.state === 'lobby' && r.players.length < 4 && r !== c.room) || makeRoom(true), team);
+    if (m.t === 'create') return enter(c, makeRoom(false), team);
+    if (m.t === 'join') { const r = rooms.get(String(m.code)); if (++c.tries > 20) return c.close();
+      if (!r || r.pub) return send(c, { t: 'err', m: 'その番号の部屋が見つかりません' }); if (r.state !== 'lobby') return send(c, { t: 'err', m: '試合中です。終わるまで待ってください' }); if (r.players.length >= 4) return send(c, { t: 'err', m: '満員です' }); return enter(c, r, team); }
+    if (m.t === 'start') { const r = c.room; if (r && !r.pub && r.players[0] === c) start(r); return; }
+    if (m.t === 'leave') return leave(c);
+  });
+  c.tries = 0; send(c, { t: 'hi', id: c.id });
+});
+setInterval(() => { wss.clients.forEach(c => { c.msgs = 0; c.budget = Math.min(500, c.budget + 260); });
+  rooms.forEach(r => { if (r.pub && r.state === 'lobby' && r.startAt) { if (Date.now() >= r.startAt) start(r); else lobby(r); } }); }, 1000).unref();
+setInterval(() => wss.clients.forEach(c => { if (!c.alive) return c.terminate(); c.alive = false; c.ping(); }), 15000).unref();
+server.listen(PORT, HOST, () => console.log(`PAINT ORBIT 起動 http://${HOST}:${PORT}`));
