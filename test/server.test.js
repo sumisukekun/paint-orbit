@@ -12,8 +12,8 @@ function cl() { const w = new WebSocket(`ws://127.0.0.1:${PORT}/ws`), c = { w, l
   x.tx({ t: 'join', code: '0000', team: 1 }); await wait(80); assert(x.find('err').length === 1);
   b.tx({ t: 'start' }); await wait(80); assert(!a.find('go').length, 'ホスト以外は開始できない');
   a.tx({ t: 'start' }); await wait(80); assert(a.find('go').length && b.find('go').length);
-  const s = (t, z) => [t, 0, 0, 0, z, 9];
-  a.tx({ t: 'm', s: [s(1, 1)] }); await wait(40); b.tx({ t: 'm', s: [s(2, 1), s(1, 1), [2, 0, 5, 0, 0, 9], [2, 9, 0, 0, 1, 9]] }); b.w.send('{bad'); await wait(80);
+  const s = (t, z) => [t, 0, 20, z * 20, 9];
+  a.tx({ t: 'm', s: [s(1, 1)] }); await wait(40); b.tx({ t: 'm', s: [s(2, 1), s(1, 1), [2, 0, 500, 0, 9], [2, 9, 0, 0, 9]] }); b.w.send('{bad'); await wait(80);
   const sa = a.find('m').flatMap(m => m.s || []), sb = b.find('m').flatMap(m => m.s || []);
   assert.deepStrictEqual(sa, sb, '全員に同じ順番で届く'); assert.strictEqual(sa.length, 2, '他人の塗り・不正値は捨てる');
   // あいさつ直後の相手探し

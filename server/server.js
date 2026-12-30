@@ -4,7 +4,7 @@
  * 自分のマシンの動きは各端末が計算し、CPUの動きは「ホスト」の端末が計算する。 */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
-const { Sim } = require('./sim');
+const { Sim, PLANETS } = require('./sim');
 
 const PORT = +process.env.PORT || 3400, HOST = process.env.HOST || '127.0.0.1';
 const GAME = +process.env.GAME_TIME || 120, WAIT = +process.env.QUICK_WAIT || 15, HOLE_AT = +process.env.HOLE_AT || 38;
@@ -48,7 +48,7 @@ function start(r) {
   r.t0 = Date.now() + T0 * 1000;
   for (let s = 5; s < GAME; s += 5) at(T0 + s, () => cast(r, { t: 'c', left: (r.t0 + GAME * 1000 - Date.now()) / 1000 }));
   const H = T0 + GAME - HOLE_AT; at(H, () => cast(r, { t: 'hole', p: r.hole }));
-  for (let g = 1; g <= 16; g++) at(H + 3 + g * 0.25, () => { const lim = 1 - 2.05 * g / 16; r.sim.erase(r.hole, lim); cast(r, { t: 'e', p: r.hole, lim }); });
+  for (let g = 1; g <= 16; g++) at(H + 3 + g * 0.25, () => { const rad = PLANETS[r.hole].W * .75 * g / 16; r.sim.erase(r.hole, rad); cast(r, { t: 'e', p: r.hole, rad }); });
   at(T0 + GAME, () => {
     cast(r, { t: 'end', counts: r.sim.counts }); r.sim = null; r.state = 'lobby'; r.timers.forEach(clearTimeout); r.timers = [];
     if (r.pub) { r.players.slice().forEach(p => { p.room = null; }); r.players = []; rooms.delete(r.code); } else lobby(r);
@@ -62,12 +62,11 @@ function game(c, m) { // 端末からの動き。不正な値は捨て、届い�
   if (Array.isArray(m.s)) {
     out.s = [];
     for (const s of m.s.slice(0, 40)) {
-      if (!Array.isArray(s) || s.length !== 6 || !mine(s[0]) || !Number.isInteger(s[1]) || !num(s[1], 0, 2) || !num(s[5], 1, 17) || ![2, 3, 4].every(i => num(s[i], -1.01, 1.01))) continue;
-      const l = Math.hypot(s[2], s[3], s[4]); if (l < 0.98 || l > 1.02) continue;
-      if (c.budget <= 0) break; c.budget--; r.sim.paint(s[1], [s[2], s[3], s[4]], s[5], s[0]); out.s.push(s);
+      if (!Array.isArray(s) || s.length !== 5 || !mine(s[0]) || !Number.isInteger(s[1]) || !num(s[1], 0, 2) || !num(s[4], 1, 17) || ![2, 3].every(i => num(s[i], 0, PLANETS[s[1]].W))) continue;
+      if (c.budget <= 0) break; c.budget--; r.sim.paint(s[1], s[2], s[3], s[4], s[0]); out.s.push(s);
     }
   }
-  if (Array.isArray(m.b)) out.b = m.b.slice(0, 4).filter(b => Array.isArray(b) && b.length === 9 && b.every(v => num(v, -600, 600)) && mine(b[0]) && Number.isInteger(b[1]) && num(b[1], 0, 2));
+  if (Array.isArray(m.b)) out.b = m.b.slice(0, 4).filter(b => Array.isArray(b) && b.length === 8 && b.every(v => num(v, -600, 600)) && mine(b[0]) && Number.isInteger(b[1]) && num(b[1], 0, 2));
   if (Array.isArray(m.x)) out.x = m.x.slice(0, 4).filter(x => Array.isArray(x) && x.length === 2 && x.every(v => Number.isInteger(v) && v >= 0 && v < 16));
   cast(r, out);
 }
