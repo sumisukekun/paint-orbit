@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>PAINT ORBIT</title>
+<meta name="description" content="Race, splash paint and conquer planets. Free 3D online kart game. ／ 星をペンキで塗って奪い合う、無料の3Dオンラインカートゲーム">
+<meta property="og:title" content="PAINT ORBIT">
+<meta property="og:description" content="Race, splash paint and conquer planets. ／ 星をペンキで塗って奪い合うオンラインカートゲーム">
 <meta name="claude:search" content="ペンキカート・スペース（PAINT ORBIT）は、4人のライダーから1人を選び、専用マシンで停電した星をペンキで塗って占領する3Dの陣取りレースゲームです。塗った場所の街に自分の色のネオンが灯ります。光の柱で別の星へジャンプし、120秒後に占領した星の得点で勝敗が決まります。暗い宇宙にネオンが光るストリート調。宇宙カート、惑星、塗りバトル、サイバーパンク。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&family=Dela+Gothic+One&display=swap">
 <style>
@@ -86,7 +89,7 @@ button{font-family:inherit}
 </style>
 <div id="bub"><img id="bubI" alt=""><span id="bubT" class="mp"></span></div>
 <div class="ov" id="title">
-  <h1 id="logo" class="mp">PAINT ORBIT<small>ペンキカート・スペース</small></h1>
+  <h1 id="logo" class="mp">PAINT ORBIT<small data-en="Paint karts. Conquer planets.">ペンキカート・スペース</small></h1>
   <div class="sheet">
     <div id="pick">
       <div id="tabs"></div>
@@ -94,31 +97,31 @@ button{font-family:inherit}
       <p id="cC"></p><p class="lk" id="cL"></p><div class="sk" id="cS"></div>
     </div>
     <div id="how"><ul>
-      <li>◀ ▶ … ハンドル。指を置いたまま左右にすべらせてもOK</li>
-      <li>通った所が自分の色に。星をいちばん広く塗れば占領</li>
-      <li>ワープ … 画面の矢印「▲星の名前」の光の柱へ入ると別の星へ</li>
-      <li>右上の丸い地図 … 今いる星の全体図。◆がワープ、白い点が宝箱</li>
-      <li>宝箱 … 2つまで持てる。右下をタップで使う</li>
-      <li>終盤、VOIDが現れて星を1つ消灯させる</li>
-      <li>120秒後、占領した星の★が多いライダーの勝ち</li>
+      <li data-en="◀ ▶ … Steer. You can slide your thumb without lifting it">◀ ▶ … ハンドル。指を置いたまま左右にすべらせてもOK</li>
+      <li data-en="Your trail paints the ground. Cover the most to own a planet">通った所が自分の色に。星をいちばん広く塗れば占領</li>
+      <li data-en="Warp … Follow the on-screen arrows into a light beam to fly to another planet">ワープ … 画面の矢印「▲星の名前」の光の柱へ入ると別の星へ</li>
+      <li data-en="Round map … The whole planet you are on. ◆ = warp, white dots = crates">右上の丸い地図 … 今いる星の全体図。◆がワープ、白い点が宝箱</li>
+      <li data-en="Crates … Hold up to 2 items. Tap the right button to use">宝箱 … 2つまで持てる。右下をタップで使う</li>
+      <li data-en="Near the end, the VOID wipes the paint off one planet">終盤、VOIDが現れて星を1つ消灯させる</li>
+      <li data-en="After 120 seconds, the rider with the most ★ wins">120秒後、占領した星の★が多いライダーの勝ち</li>
     </ul></div>
     <div id="err"></div>
     <div id="on">
-      <div id="onMenu"><h2>オンライン対戦（最大4人）</h2>
-        <div class="r"><button class="go mp" id="oQuick">だれかと対戦</button></div>
-        <div class="r"><button class="go mp" id="oMake">友だちと部屋を作る</button></div>
-        <div class="r"><input id="oCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="部屋の番号" placeholder="部屋番号4ケタ"><button class="go mp" id="oJoin">入る</button></div>
+      <div id="onMenu"><h2 data-en="Online battle (up to 4)">オンライン対戦（最大4人）</h2>
+        <div class="r"><button class="go mp" id="oQuick" data-en="Quick match">だれかと対戦</button></div>
+        <div class="r"><button class="go mp" id="oMake" data-en="Create a room for friends">友だちと部屋を作る</button></div>
+        <div class="r"><input id="oCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="部屋の番号" placeholder="部屋番号4ケタ" data-enp="4-digit code"><button class="go mp" id="oJoin" data-en="Join">入る</button></div>
       </div>
       <div id="onRoom" style="display:none"><h2 id="roomT"></h2><ul id="slots"></ul></div>
       <div id="onMsg" role="status"></div>
-      <div class="r"><button class="go sub mp" id="oBack">もどる</button><button class="go mp" id="oStart" style="display:none">試合開始</button></div>
+      <div class="r"><button class="go sub mp" id="oBack" data-en="Back">もどる</button><button class="go mp" id="oStart" style="display:none" data-en="Start match">試合開始</button></div>
     </div>
-    <div class="bt" id="mainBt"><button class="go sub mp" id="howB">あそびかた</button><button class="go mp" id="start">ひとりで</button><button class="go mp" id="onB">オンライン</button></div>
+    <div class="bt" id="mainBt"><button class="go sub mp" id="howB"></button><button class="go mp" id="start" data-en="Solo">ひとりで</button><button class="go mp" id="onB" data-en="Online">オンライン</button></div>
   </div>
 </div>
 <div class="ov" id="result" style="display:none">
   <h1 id="resTitle" class="mp" style="margin:0;font-size:min(32px,8vw);color:#fff;-webkit-text-stroke:7px #2b1a45;paint-order:stroke fill;text-align:center"></h1>
-  <div class="sheet"><ol id="rank"></ol><div class="bt"><button class="go sub mp" id="back">キャラ選択</button><button class="go mp" id="again">もう一度</button></div></div>
+  <div class="sheet"><ol id="rank"></ol><div class="bt"><button class="go sub mp" id="back" data-en="Riders">キャラ選択</button><button class="go mp" id="again" data-en="Play again">もう一度</button></div></div>
 </div>
 
 <style>
@@ -181,6 +184,7 @@ body{background:#05060d}
 #zone{position:absolute;left:0;bottom:0;width:66%;height:calc(var(--h)*.5);pointer-events:auto;touch-action:none}#app.land #zone{width:56%;height:calc(var(--h)*.72)}#steer{position:relative;pointer-events:none}#steer .pb{pointer-events:none}
 #map{position:fixed;right:8px;top:194px;width:108px;height:108px;display:none;pointer-events:none}#app.land #map{right:24px;top:106px}
 #app:not(.land) #toast{right:124px;font-size:16px}#app:not(.land) #bub{top:142px}
+#langB{position:fixed;left:50%;top:92px;transform:translateX(-50%);height:36px;padding:0 16px;border:2px solid #fff;background:rgba(8,10,20,.75);color:#fff;font-weight:800;font-size:14px;display:none}#app:not(.land) #langB{transform:translateX(calc(-100% - 5px))}#app:not(.land) #rotB{left:50%;right:auto;bottom:auto;top:92px;height:36px;margin-left:5px}#app.land #langB{left:24px;top:72px;transform:none}#app.land #how ul{font-size:12.5px;line-height:1.4;margin:0 0 8px}#app.land #how li{margin:0 0 5px}html[lang=en] #how ul{line-height:1.4}html[lang=en] #how li{margin:0 0 6px}html[lang=en] .chip.here .n span:first-child::before{content:"HERE"}html[lang=en] .go{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700}html[lang=en] #logo small{letter-spacing:.06em;font-size:.36em}
 #item2{position:absolute;right:-4px;top:-8px;width:34px;height:34px;border-radius:50%;background:#07080f;border:2px solid #fff;font-size:17px;display:none;align-items:center;justify-content:center;line-height:1}
 #item{position:relative}#item:not(.empty){animation:pls 1s infinite}@keyframes pls{50%{box-shadow:0 0 0 9px rgba(255,255,255,.28)}}
 #pause{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,6,13,.72)}
@@ -189,8 +193,8 @@ body{background:#05060d}
 <div class="wp" id="wp0"><i></i><span></span><u></u></div><div class="wp" id="wp1"><i></i><span></span><u></u></div>
 <canvas id="map" width="216" height="216" role="img" aria-label="いまいる星の塗り具合の地図"></canvas>
 <button id="pau" aria-label="一時停止"><i></i><i></i></button>
-<div id="pause"><div class="sheet"><h2 id="pT"></h2><p id="pD"></p><button class="go mp" id="pGo">つづける</button><button class="go sub mp" id="pRe">はじめから</button><button class="go sub mp" id="pQuit"></button></div></div>
-<div id="spd"></div><button id="rotB">縦にする</button><button id="mus" aria-label="音楽のオン・オフ">♪</button>
+<div id="pause"><div class="sheet"><h2 id="pT"></h2><p id="pD"></p><button class="go mp" id="pGo" data-en="Resume">つづける</button><button class="go sub mp" id="pRe" data-en="Restart">はじめから</button><button class="go sub mp" id="pQuit"></button></div></div>
+<div id="spd"></div><button id="rotB"></button><button id="langB" lang="en">English</button><button id="mus" aria-label="音楽のオン・オフ">♪</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="art.js"></script>
@@ -199,14 +203,17 @@ body{background:#05060d}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-if(!window.THREE){$('err').textContent='3Dライブラリを読み込めませんでした。通信状況を確認して開き直してください。';return;}
-if(!window.ART){$('err').textContent='キャラクターのデータを読み込めませんでした。開き直してください。';return;}
+if(!window.THREE){$('err').textContent='3Dライブラリを読み込めませんでした。通信状況を確認して開き直してください。 / Could not load the 3D library. Please reload.';return;}
+if(!window.ART){$('err').textContent='データを読み込めませんでした。開き直してください。 / Could not load game data. Please reload.';return;}
 const A=window.ART,CH=A.CHARS;
+/* ---------- 言語：?lang=en / ?lang=ja → 前回の選択 → 端末の言語 ---------- */
+let LANG=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('lang')||localStorage.getItem('po-lang');}catch(e){}return q==='en'||q==='ja'?q:/^ja/i.test(navigator.language||'ja')?'ja':'en';})();
+const T=(ja,en)=>LANG==='en'?en:ja,ct=t=>LANG==='en'?CH[t].en:CH[t],ord=n=>T(n+'位',n+(['st','nd','rd'][n-1]||'th'));
 let rot=false,wantLand=true,SW=innerWidth,SH=innerHeight;
 function layout(){ // 縦持ちでも横画面で遊べるよう、画面そのものを90度回す
   const w=innerWidth,h=innerHeight,a=$('app');rot=wantLand&&h>w&&Math.min(w,h)<700;SW=rot?h:w;SH=rot?w:h;
   a.classList.toggle('rot',rot);a.classList.toggle('land',SW>SH);a.style.cssText=rot?'width:'+SW+'px;height:'+SH+'px;transform:translateX('+w+'px) rotate(90deg)':'';
-  a.style.setProperty('--h',SH+'px');$('rotB').textContent=wantLand?'縦にする':'横にする';
+  a.style.setProperty('--h',SH+'px');$('rotB').textContent=wantLand?T('縦にする','Portrait'):T('横にする','Landscape');
 }
 layout();
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -218,16 +225,16 @@ const TEAMS=[null,
   {name:CH[2].name,hex:'#12b8ff',c:0x12b8ff,rgb:[18,184,255]},
   {name:CH[3].name,hex:'#ffb400',c:0xffb400,rgb:[255,180,0]},
   {name:CH[4].name,hex:'#4cf03c',c:0x4cf03c,rgb:[76,240,60]}];
-const ITEMS={bomb:{icon:'💣',name:'ペンキ爆弾'},turbo:{icon:'⚡',name:'ターボ'},wide:{icon:'🌊',name:'ワイド塗り'}};
+const ITEMS={bomb:{icon:'💣',get name(){return T('ペンキ爆弾','Paint bomb');}},turbo:{icon:'⚡',get name(){return T('ターボ','Turbo');}},wide:{icon:'🌊',get name(){return T('ワイド塗り','Wide paint');}}};
 const PLANET_DEF=[
-  {name:'ネオン街',icon:'01',pts:3,R:85,c:V(0,0,0),   base:[74,81,112],alt:[104,114,158],mark:'spire',big:'tower',bigN:15,flora:[['pylon',190],['block',190]],popo:18,boxes:11},
-  {name:'廃鉄砂漠',icon:'02',pts:2,R:77,c:V(214,44,-60),base:[138,96,74],alt:[112,74,58],mark:'rig',big:'wreck',bigN:11,flora:[['scrap',110],['rebar',100]],popo:12,boxes:9},
-  {name:'氷結鉱山',icon:'03',pts:1,R:69,c:V(50,-28,-214),base:[104,134,172],alt:[140,176,212],mark:'drill',big:'ice',bigN:9,flora:[['gem',90],['lamp',55]],popo:9,boxes:7}];
+  {nm:['ネオン街','Neon City'],icon:'01',pts:3,R:85,c:V(0,0,0),   base:[74,81,112],alt:[104,114,158],mark:'spire',big:'tower',bigN:15,flora:[['pylon',190],['block',190]],popo:18,boxes:11},
+  {nm:['廃鉄砂漠','Scrap Desert'],icon:'02',pts:2,R:77,c:V(214,44,-60),base:[138,96,74],alt:[112,74,58],mark:'rig',big:'wreck',bigN:11,flora:[['scrap',110],['rebar',100]],popo:12,boxes:9},
+  {nm:['氷結鉱山','Frost Mine'],icon:'03',pts:1,R:69,c:V(50,-28,-214),base:[104,134,172],alt:[140,176,212],mark:'drill',big:'ice',bigN:9,flora:[['gem',90],['lamp',55]],popo:9,boxes:7}];
 
 /* ---------- three.js ---------- */
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});}
-catch(e){$('err').textContent='この端末では3D表示（WebGL）が使えないようです。';return;}
+catch(e){$('err').textContent=T('この端末では3D表示（WebGL）が使えないようです。','This device does not seem to support 3D (WebGL).');return;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05060d);
 const camera=new THREE.PerspectiveCamera(65,1,0.5,1200);
@@ -266,7 +273,7 @@ const FS='precision highp float;varying vec3 vP;varying vec3 vW;uniform sampler2
 
 const vnCell=(x,y,z)=>{const h=Math.sin(Math.round(x*13+.5)*12.9+Math.round(y*13+.5)*78.2+Math.round(z*13+.5)*37.7)*43758.5;return h-Math.floor(h);};
 const planets=PLANET_DEF.map((d,idx)=>{
-  const p=Object.assign({idx,owner:new Uint8Array(TW*TH),pix:new Uint8Array(TW*TH*4),counts:[AREA,0,0,0,0],dirty:true,lead:0,pads:[],rockList:[],plants:[],bigs:[],boxList:[]},d);
+  const p=Object.assign({idx,owner:new Uint8Array(TW*TH),pix:new Uint8Array(TW*TH*4),counts:[AREA,0,0,0,0],dirty:true,lead:0,pads:[],rockList:[],plants:[],bigs:[],boxList:[]},d);Object.defineProperty(p,'name',{get:()=>T(...d.nm)});
   // 地表のもよう：森は草むら、砂漠は風紋、氷はひび
   const b=new Uint8Array(TW*TH*4);
   for(let j=0;j<TH;j++)for(let i=0;i<TW;i++){
@@ -397,7 +404,7 @@ function startHole(pi){
   holeP=planets[Number.isInteger(pi)?pi:Math.floor(Math.random()*3)];holeT=0;
   holeDir.set(0,0,0);planets.forEach(q=>{if(q!==holeP)holeDir.add(holeP.c).sub(q.c);});holeDir.normalize();
   hole.position.copy(surf(holeP,holeDir,44));hole.visible=true;
-  toast('⚠ VOID 接近 ― '+holeP.name+' 消灯まで3秒',3.5);beep(110,1.2,'sawtooth',0.12);
+  toast(T('⚠ VOID 接近 ― '+holeP.name+' 消灯まで3秒','⚠ VOID incoming ― '+holeP.name+' in 3 seconds'),3.5);beep(110,1.2,'sawtooth',0.12);
 }
 
 /* ---------- カート ---------- */
@@ -413,7 +420,7 @@ const marker=new THREE.Mesh(new THREE.TorusGeometry(3.4,0.35,8,36),new THREE.Mes
 const LAND=0.55;
 function launch(k,pad){
   k.fly={t:0,d:pad.n.clone(),f0:k.f.clone(),p0:k.pos.clone(),to:pad.to,th:0};
-  if(k===player){toast(pad.to.name+' へ');say(k,'jump');beep(300,0.5,'triangle',0.12);beep(600,0.7,'sine',0.08);}
+  if(k===player){toast(T(pad.to.name+' へ','To '+pad.to.name));say(k,'jump');beep(300,0.5,'triangle',0.12);beep(600,0.7,'sine',0.08);}
 }
 function landing(fl){ // 着地点の法線と向き
   const g=fl.f0.clone().negate().applyAxisAngle(fl.d,fl.th), c=Math.cos(LAND), s=Math.sin(LAND);
@@ -464,7 +471,7 @@ function explode(b){
 /* ---------- 音 ---------- */
 let actx=null,bubT=0;
 function voice(id){for(let i=0;i<4;i++)setTimeout(()=>beep(CH[id].pitch*(i%2?1.5:1),.07,'sawtooth',.05),i*60);}
-function say(k,key){$('bubI').src=icons[k.team];$('bubT').textContent=CH[k.team].say[key];$('bub').style.opacity=1;bubT=1.9;voice(k.team);if(key!=='hit'&&key!=='lost')k.joy=1.3;}
+function say(k,key){$('bubI').src=icons[k.team];$('bubT').textContent=ct(k.team).say[key];$('bub').style.opacity=1;bubT=1.9;voice(k.team);if(key!=='hit'&&key!=='lost')k.joy=1.3;}
 function initAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();if(navigator.audioSession)navigator.audioSession.type='playback';loadMusic();}catch(e){actx=null;}}
 function beep(f,d,type,vol){
   if(!actx)return;
@@ -509,7 +516,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- 進行 ---------- */
 let used=false,prevSt='play',state='title',timeLeft=GAME_TIME,cd=0,cdShown=9,hudT=0,toastT=0,lastSec=999;
 function toast(s,d){$('toast').textContent=s;$('toast').style.opacity=1;toastT=d||1.4;}
-function setItemUI(){const it=player.item;$('item').classList.toggle('empty',!it);$('itemIcon').textContent=it?ITEMS[it].icon:'・';$('itemName').textContent=it?ITEMS[it].name:'アイテム';const j=player.item2;$('item2').style.display=j?'flex':'none';$('item2').textContent=j?ITEMS[j].icon:'';}
+function setItemUI(){const it=player.item;$('item').classList.toggle('empty',!it);$('itemIcon').textContent=it?ITEMS[it].icon:'・';$('itemName').textContent=it?ITEMS[it].name:T('アイテム','Item');const j=player.item2;$('item2').style.display=j?'flex':'none';$('item2').textContent=j?ITEMS[j].icon:'';}
 const STARTS=[V(0.3,0.9,0.3),V(-0.9,0.1,0.3),V(-0.1,-0.9,0.35),V(0.05,0.1,1)].map(v=>v.normalize());
 function reset(){
   planets.forEach(p=>{clearPlanet(p);p.boxList.forEach(b=>{b.cool=0;b.mesh.visible=true;});});
@@ -522,12 +529,12 @@ function reset(){
   hole.visible=false;holeT=-1;marker.visible=false;timeLeft=GAME_TIME;lastSec=999;camQ.copy(player.q);camP.copy(player.pos);setItemUI();updateHud();
 }
 function startGame(){
-  initAudio();music(true);document.documentElement.style.setProperty('--ac',TEAMS[player.team].hex);$('mus').style.display='block';$('pau').style.display='flex';$('map').style.display='block';$('pause').style.display='none';state='countdown';reset();say(player,'start');karts.forEach(k=>scene.add(k.mesh));camera.clearViewOffset();$('rotB').style.display='none';$('title').style.display=$('result').style.display='none';$('hud').style.display='block';$('pad').style.display='flex';
+  initAudio();music(true);document.documentElement.style.setProperty('--ac',TEAMS[player.team].hex);$('mus').style.display='block';$('pau').style.display='flex';$('map').style.display='block';$('pause').style.display='none';state='countdown';reset();say(player,'start');karts.forEach(k=>scene.add(k.mesh));camera.clearViewOffset();$('langB').style.display=$('rotB').style.display='none';$('title').style.display=$('result').style.display='none';$('hud').style.display='block';$('pad').style.display='flex';
   state='countdown';cd=3.2;cdShown=9;
 }
 function setPause(v){ // ひとりのときだけ時間が止まる。オンラインは相手がいるので止まらない
   if(v){if(state!=='play'&&state!=='countdown')return;steerOff();
-    $('pT').textContent=net.on?'メニュー':'一時停止';$('pD').textContent=net.on?'オンライン対戦中は、試合は止まりません。':'';$('pD').style.display=net.on?'block':'none';$('pRe').style.display=net.on?'none':'block';$('pQuit').textContent=net.on?'試合から抜ける':'やめる';
+    $('pT').textContent=net.on?T('メニュー','Menu'):T('一時停止','Paused');$('pD').textContent=net.on?T('オンライン対戦中は、試合は止まりません。','The match keeps going while this is open.'):'';$('pD').style.display=net.on?'block':'none';$('pRe').style.display=net.on?'none':'block';$('pQuit').textContent=net.on?T('試合から抜ける','Leave match'):T('やめる','Quit');
     if(!net.on){prevSt=state;state='pause';if(actx)actx.suspend();}$('pause').style.display='flex';return;}
   $('pause').style.display='none';if(state==='pause')state=prevSt;if(actx)actx.resume();
 }
@@ -593,8 +600,8 @@ function updateKart(k,dt){
   if(!k.ai||!k.item)for(const b of p.boxList)if(b.cool<=0&&b.n.angleTo(k.n)*p.R<(k.ai?4.8:6.5)){
     b.cool=7;b.mesh.visible=false;if(net.on)netEv('x',[p.idx,p.boxList.indexOf(b)]);const r=Math.random(),it=r<0.45?'bomb':r<0.7?'turbo':'wide',me=k===player;
     if(p===player.p)spray(surf(p,b.n,1.5),b.n,k.team,16,10);if(me){beep(740,.09);setTimeout(()=>beep(1110,.16),80);}
-    if(k.item&&k.item2){k.turbo=Math.max(k.turbo,1.2);paint(p,b.n,15,k.team);splash(surf(p,b.n),k.team,15);if(me)toast('持ちきれない分は、その場でペンキ噴射！');}
-    else{if(k.item)k.item2=it;else{k.item=it;k.itemDelay=0.6+Math.random()*3;}if(me){setItemUI();toast(ITEMS[it].icon+' '+ITEMS[it].name+(used?'':'　右下をタップで使う'),used?1.4:2.4);say(k,'item');}}
+    if(k.item&&k.item2){k.turbo=Math.max(k.turbo,1.2);paint(p,b.n,15,k.team);splash(surf(p,b.n),k.team,15);if(me)toast(T('持ちきれない分は、その場でペンキ噴射！','Hands full! It bursts into paint!'));}
+    else{if(k.item)k.item2=it;else{k.item=it;k.itemDelay=0.6+Math.random()*3;}if(me){setItemUI();toast(ITEMS[it].icon+' '+ITEMS[it].name+(used?'':T('　右下をタップで使う','  Tap bottom right to use')),used?1.4:2.4);say(k,'item');}}
     break;
   }
   if(k.padCool<=0&&k.spin<=0)for(const a of p.pads)if(a.n.angleTo(k.n)*p.R<6.2){launch(k,a);break;}
@@ -617,28 +624,28 @@ function updateHud(){
     bars.forEach((b,q)=>{b.style.width=p.counts[q+1]/AREA*100+'%';});
     el.style.borderColor=l?TEAMS[l].hex:'#56608c';el.classList.toggle('here',(player.fly?player.fly.to:player.p)===p);
     const pc=t=>Math.round(p.counts[t]/AREA*100)+'%',here=(player.fly?player.fly.to:player.p)===p,em=t=>'<em style="color:'+TEAMS[t].hex+'">'+pc(t)+'</em>';
-    const o='<span class="my" style="color:'+TEAMS[me].hex+'"><small>自分</small>'+pc(me)+'</span>'+(here?[1,2,3,4].filter(t=>t!==me).map(em).join(''):l&&l!==me?em(l):'');
+    const o='<span class="my" style="color:'+TEAMS[me].hex+'"><small>'+T('自分','You')+'</small>'+pc(me)+'</span>'+(here?[1,2,3,4].filter(t=>t!==me).map(em).join(''):l&&l!==me?em(l):'');
     if(el.dataset.o!==o){el.dataset.o=o;el.querySelector('.o').innerHTML=o;}
-    if(state==='play'&&timeLeft<GAME_TIME-8&&l!==p.lead){if(l===me){toast(p.name+' 制圧');say(player,'take');}else if(p.lead===me&&l){toast(p.name+'を'+TEAMS[l].name+' に奪われた');say(player,'lost');}}
+    if(state==='play'&&timeLeft<GAME_TIME-8&&l!==p.lead){if(l===me){toast(T(p.name+' 制圧',p.name+' captured!'));say(player,'take');}else if(p.lead===me&&l){toast(T(p.name+'を'+TEAMS[l].name+' に奪われた',TEAMS[l].name+' took '+p.name));say(player,'lost');}}
     p.lead=l;
   });
   const st=standing(),r=st.findIndex(s=>s.t===player.team);
-  $('me').style.background=TEAMS[player.team].hex;$('me').style.color='#07080f';$('me').textContent=TEAMS[player.team].name+' ★'+st[r].pts+'　'+(r+1)+'位';{const e=document.createElement('small'),w=planets.reduce((s,p)=>s+p.R*p.R,0);e.textContent='全体の '+Math.round(st[r].area/w/AREA*100)+'%';$('me').append(e);}
+  $('me').style.background=TEAMS[player.team].hex;$('me').style.color='#07080f';$('me').textContent=TEAMS[player.team].name+' ★'+st[r].pts+'　'+ord(r+1);{const e=document.createElement('small'),w=planets.reduce((s,p)=>s+p.R*p.R,0);const v=Math.round(st[r].area/w/AREA*100)+'%';e.textContent=T('全体の '+v,v+' overall');$('me').append(e);}
   const s=Math.max(0,Math.ceil(timeLeft));$('time').textContent=s;$('time').classList.toggle('hurry',s<=10);
 }
 function finish(){
-  const online=net.on;  state='end';$('pause').style.display=$('pau').style.display='none';hideWp();$('msg').textContent='そこまで！';beep(440,0.6);
+  const online=net.on;  state='end';$('pause').style.display=$('pau').style.display='none';hideWp();$('msg').textContent=T('そこまで！','TIME!');beep(440,0.6);
   setTimeout(()=>{
     $('msg').textContent='';$('pad').style.display='none';const st=standing(),r=st.findIndex(s=>s.t===player.team);
     $('hud').style.display='none';$('resTitle').textContent=r===0?''+TEAMS[player.team].name+' WINS':TEAMS[st[0].t].name+' WINS';show(karts[st[0].t-1],'show');say(showK,'win');
-    $('rank').innerHTML=st.map((s,i)=>'<li style="background:'+TEAMS[s.t].hex+'">'+(i+1)+'<img alt="" src="'+icons[s.t]+'">'+TEAMS[s.t].name+(s.t===player.team?'（あなた）':online&&!net.humans.includes(s.t)?'（CPU）':'')+' <small>'+(planets.filter(p=>leader(p)===s.t).map(p=>p.name).join('・')||'占領なし')+'</small><b>★'+s.pts+'</b></li>').join('');
+    $('rank').innerHTML=st.map((s,i)=>'<li style="background:'+TEAMS[s.t].hex+'">'+(i+1)+'<img alt="" src="'+icons[s.t]+'">'+TEAMS[s.t].name+(s.t===player.team?T('（あなた）',' (You)'):online&&!net.humans.includes(s.t)?T('（CPU）',' (CPU)'):'')+' <small>'+(planets.filter(p=>leader(p)===s.t).map(p=>p.name).join(T('・',', '))||T('占領なし','No planets'))+'</small><b>★'+s.pts+'</b></li>').join('');
     $('result').style.display='flex';
   },1600);
 }
 
 /* ---------- カメラとループ ---------- */
 const camQ=new THREE.Quaternion(),camP=V(0,0,0);let zoom=0;
-function resize(){layout();renderer.setSize(SW,SH,false);camera.aspect=SW/SH;$('rotB').style.display=state==='title'&&(rot||innerHeight>innerWidth)&&Math.min(innerWidth,innerHeight)<700?'block':'none';camera.updateProjectionMatrix();if(stageOn())offset();}
+function resize(){layout();renderer.setSize(SW,SH,false);camera.aspect=SW/SH;$('langB').style.display=state==='title'&&(!$('on').style.display||$('on').style.display==='none')?'block':'none';$('rotB').style.display=state==='title'&&(rot||innerHeight>innerWidth)&&Math.min(innerWidth,innerHeight)<700?'block':'none';camera.updateProjectionMatrix();if(stageOn())offset();}
 addEventListener('resize',resize);
 function updateCamera(dt,t){
   {
@@ -660,7 +667,7 @@ function updateWarp(){
   const k=player;if(k.fly||(state!=='play'&&state!=='countdown')){hideWp();return;}
   const land=SW>SH,side=[0,0],rt=k.f.clone().cross(k.n);camera.updateMatrixWorld();
   k.p.pads.forEach((a,i)=>{const w=wps[i],d=a.n.angleTo(k.n),hex='#'+padCol[a.to.idx].toString(16).padStart(6,'0'),b=Math.atan2(a.n.dot(rt),a.n.dot(k.f));
-    if(w.dataset.to!==String(a.to.idx)){w.dataset.to=a.to.idx;w.style.borderColor=hex;w.children[0].style.color=hex;w.children[1].textContent=a.to.name+'へ';}
+    if(w.dataset.to!==String(a.to.idx)){w.dataset.to=a.to.idx;w.style.borderColor=hex;w.children[0].style.color=hex;w.children[1].textContent=T(a.to.name+'へ',a.to.name);}
     w.children[2].textContent=Math.max(0,Math.round(d*k.p.R-3))+'m';
     const q=surf(k.p,a.n,14).project(camera),vis=q.z<1&&Math.abs(q.x)<.8&&q.y>-.5&&q.y<.55&&d*k.p.R<95&&Math.abs(b)<1.2;let x,y;
     if(vis){x=(q.x+1)/2*SW;y=(1-q.y)/2*SH;w.children[0].style.transform='rotate(180deg)';}
@@ -712,10 +719,11 @@ const icons=(function(){const out=[null],pr=renderer.getPixelRatio();renderer.se
   karts.forEach(k=>{stage.add(k.mesh);k.mesh.position.set(0,0,0);stage.background=bgs[k.team];k.vis.update({steer:0,speed:0,mood:'n'},.016,1.5);k.vis.portrait(true);cam.position.set(1.9,ty[k.team]+.25,6.6);cam.lookAt(0,ty[k.team]+.05,0);renderer.render(stage,cam);out.push($('c').toDataURL('image/png'));k.vis.portrait(false);stage.remove(k.mesh);});
   ground.visible=true;renderer.setPixelRatio(pr);return out;})();
 $('tabs').innerHTML=[1,2,3,4].map(t=>'<button data-t="'+t+'" aria-label="'+CH[t].name+'"><img alt="" src="'+icons[t]+'"></button>').join('');
+function riderText(){const c=ct(player.team);$('cK').textContent=c.kind+T('｜愛車 ',' | Ride: ')+c.ride;$('cC').textContent=c.catch;$('cL').textContent=c.like;$('cS').textContent=T('とくぎ：','Skill: ')+c.skill;}
 function pick(t,quiet){player=karts[t-1];const c=CH[t];show(player,'title');[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===t));
-  $('cN').textContent=c.name;$('cK').textContent=c.kind+'｜愛車 '+c.ride;$('cC').textContent=c.catch;$('cL').textContent=c.like;$('cS').textContent='とくぎ：'+c.skill;if(!quiet){initAudio();voice(t);}}
+  $('cN').textContent=c.name;riderText();if(!quiet){initAudio();voice(t);}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.t);});
-$('howB').addEventListener('click',()=>{const o=$('how').style.display==='block';$('how').style.display=o?'none':'block';$('pick').style.display=o?'block':'none';$('howB').textContent=o?'あそびかた':'もどる';});
+$('howB').addEventListener('click',()=>{const o=$('how').style.display==='block';$('how').style.display=o?'none':'block';$('pick').style.display=o?'block':'none';$('howB').textContent=o?T('あそびかた','How to play'):T('もどる','Back');});
 $('back').addEventListener('click',()=>{netClose();$('result').style.display='none';$('title').style.display='flex';$('hud').style.display='none';pick(player.team);});
 /* ---------- オンライン ---------- */
 function netEv(k,v){(net.ev[k]=net.ev[k]||[]).push(v);}
@@ -731,32 +739,33 @@ function setOwners(o){
   karts.forEach(k=>{if(o[k.team]===net.id&&was[k.team]!==net.id&&k.net){ // CPUの操縦を引きつぐ
     k.ai=true;k.fly=null;k.spin=k.spinRot=0;k.net=null;k.retarget=0;k.stay=8;k.n.copy(k.pos).sub(k.p.c).normalize();orient(k);}});
 }
-function view(v){$('pick').style.display=v==='main'?'block':'none';$('how').style.display='none';$('howB').textContent='あそびかた';$('mainBt').style.display=v==='main'?'flex':'none';$('on').style.display=v==='main'?'none':'block';
-  $('onMenu').style.display=v==='menu'?'block':'none';$('onRoom').style.display=v==='room'?'block':'none';if(v!=='room')$('oStart').style.display='none';}
+function view(v){$('pick').style.display=v==='main'?'block':'none';$('how').style.display='none';$('howB').textContent=T('あそびかた','How to play');$('mainBt').style.display=v==='main'?'flex':'none';$('on').style.display=v==='main'?'none':'block';
+  $('onMenu').style.display=v==='menu'?'block':'none';$('onRoom').style.display=v==='room'?'block':'none';if(v!=='room')$('oStart').style.display='none';$('langB').style.display=v==='main'&&state==='title'?'block':'none';}
 const omsg=t=>{$('onMsg').textContent=t||'';};
 function netClose(){net.on=false;net.hold=null;const w=net.ws;net.ws=null;if(w){w.onclose=null;w.close();}view('main');omsg('');}
 function connect(first){
   if(net.ws&&net.ws.readyState===1){netTx(first);return;}
-  omsg('接続しています…');let ws;try{const u=new URL('ws',location.href);u.protocol=u.protocol==='http:'?'ws:':'wss:';u.hash='';ws=new WebSocket(u.href);}catch(e){omsg(NOSV);return;}
+  omsg(T('接続しています…','Connecting…'));let ws;try{const u=new URL('ws',location.href);u.protocol=u.protocol==='http:'?'ws:':'wss:';u.hash='';ws=new WebSocket(u.href);}catch(e){omsg(NOSV());return;}
   net.ws=ws;let open=false;const lim=setTimeout(()=>{if(!open)ws.close();},8000);
   ws.onopen=()=>{open=true;clearTimeout(lim);omsg('');};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}if(m.t==='hi'){net.id=m.id;netTx(first);}else netRx(m);};
   ws.onclose=()=>{clearTimeout(lim);if(net.ws!==ws)return;const was=net.on;net.ws=null;net.on=false;
     if(was&&state!=='show'&&state!=='title'){$('pause').style.display='none';$('msg').textContent='';$('hud').style.display=$('pad').style.display='none';$('title').style.display='flex';pick(player.team,true);}
-    if(state==='title'){view('menu');omsg(open?'接続が切れました。もう一度お試しください':NOSV);}};
+    if(state==='title'){view('menu');omsg(open?T('接続が切れました。もう一度お試しください','Connection lost. Please try again'):NOSV());}};
 }
-const NOSV='オンライン用サーバーにつながりません。サーバー設置後に遊べます';
+const NOSV=()=>T('オンライン用サーバーにつながりません。通信状況を確認してください',"Can't reach the online server. Please check your connection");
+const ERRS={none:['その番号の部屋が見つかりません','No room with that code'],busy:['試合中です。終わるまで待ってください','A match is in progress. Please wait'],full:['満員です','That room is full']};
 function netRx(m){
-  if(m.t==='err'){omsg(m.m);return;}
+  if(m.t==='err'){omsg(ERRS[m.c]?T(...ERRS[m.c]):m.m);return;}
   if(m.t==='room'){
     const me=m.players.find(p=>p.id===net.id);if(!me)return;net.room=m;
     if(state!=='title'){net.hold=m;return;}
     if(player.team!==me.team){pick(me.team,true);net.moved=1;}
     view('room');$('roomT').textContent='';
-    if(m.pub)$('roomT').textContent='対戦相手を探しています… あと'+(m.in==null?'':m.in)+'秒';else{$('roomT').append('部屋番号 ');const b=document.createElement('span');b.id='code';b.textContent=m.code;$('roomT').append(b);}
-    $('slots').replaceChildren(...[1,2,3,4].map(t=>{const p=m.players.find(p=>p.team===t),li=document.createElement('li'),im=document.createElement('img'),sp=document.createElement('span');im.src=icons[t];im.alt='';li.append(im,CH[t].name,sp);sp.textContent=p?(p.id===net.id?'あなた':'プレイヤー'):'空き（CPU）';if(!p)li.style.opacity=.6;return li;}));
+    if(m.pub)$('roomT').textContent=T('対戦相手を探しています… あと'+(m.in==null?'':m.in)+'秒','Finding players… '+(m.in==null?'':m.in)+'s');else{$('roomT').append(T('部屋番号 ','Room code '));const b=document.createElement('span');b.id='code';b.textContent=m.code;$('roomT').append(b);}
+    $('slots').replaceChildren(...[1,2,3,4].map(t=>{const p=m.players.find(p=>p.team===t),li=document.createElement('li'),im=document.createElement('img'),sp=document.createElement('span');im.src=icons[t];im.alt='';li.append(im,CH[t].name,sp);sp.textContent=p?(p.id===net.id?T('あなた','You'):T('プレイヤー','Player')):T('空き（CPU）','Open (CPU)');if(!p)li.style.opacity=.6;return li;}));
     const h=m.host===net.id;$('oStart').style.display=!m.pub&&h?'block':'none';
-    omsg(net.moved?'同じライダーがいたので '+CH[me.team].name+' になりました':m.pub?'人数が足りない分はCPUが入ります':h?'友だちに番号を伝えてください。そろったら試合開始':'部屋を作った人の開始を待っています');return;
+    omsg(net.moved?T('同じライダーがいたので '+CH[me.team].name+' になりました','That rider was taken, so you are '+CH[me.team].name):m.pub?T('人数が足りない分はCPUが入ります','CPU riders fill empty spots'):h?T('友だちに番号を伝えてください。そろったら試合開始','Share this code with friends, then start'):T('部屋を作った人の開始を待っています','Waiting for the host to start'));return;
   }
   if(m.t==='go'){
     if(state==='show')$('result').style.display='none';net.moved=0;net.on=true;net.own=m.o;net.humans=m.humans;net.stamps=[];net.ev={};net.t=0;net.hold=null;
@@ -769,7 +778,7 @@ function netRx(m){
     (m.x||[]).forEach(x=>{const b=planets[x[0]]&&planets[x[0]].boxList[x[1]];if(b){b.cool=7;b.mesh.visible=false;}});
     (m.b||[]).forEach(b=>{const p=planets[b[1]],n=V(b[2],b[3],b[4]),mesh=new THREE.Mesh(ball,new THREE.MeshToonMaterial({color:TEAMS[b[0]].c}));scene.add(mesh);bombs.push({team:b[0],p,n,s:V(b[5],b[6],b[7]),e:surf(p,n),t:0,h:b[8],mesh});});return;
   }
-  if(m.t==='own'){setOwners(m.o);if(m.left){net.humans=net.humans.filter(t=>t!==m.left);toast(CH[m.left].name+' が抜けました（CPUに交代）',2);}return;}
+  if(m.t==='own'){setOwners(m.o);if(m.left){net.humans=net.humans.filter(t=>t!==m.left);toast(CH[m.left].name+T(' が抜けました（CPUに交代）',' left (CPU takes over)'),2);}return;}
   if(m.t==='c'){if(Math.abs(timeLeft-m.left)>.3)timeLeft=m.left;return;}
   if(m.t==='hole'){startHole(m.p);return;}
   if(m.t==='e'){const p=planets[m.p];erase(p,holeDir,m.lim);return;}
@@ -782,9 +791,17 @@ function netAgain(){ // だれかと対戦→次の相手を探す／部屋→�
 $('onB').addEventListener('click',()=>{initAudio();view('menu');omsg('');});
 $('oQuick').addEventListener('click',()=>connect({t:'quick',team:player.team}));
 $('oMake').addEventListener('click',()=>connect({t:'create',team:player.team}));
-$('oJoin').addEventListener('click',()=>{const c=$('oCode').value.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim();if(!/^\d{4}$/.test(c)){omsg('4ケタの番号を入れてください');return;}connect({t:'join',code:c,team:player.team});});
+$('oJoin').addEventListener('click',()=>{const c=$('oCode').value.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim();if(!/^\d{4}$/.test(c)){omsg(T('4ケタの番号を入れてください','Enter the 4-digit code'));return;}connect({t:'join',code:c,team:player.team});});
 $('oStart').addEventListener('click',()=>netTx({t:'start'}));
 $('oBack').addEventListener('click',()=>{if($('onRoom').style.display==='block'){netTx({t:'leave'});net.moved=0;view('menu');omsg('');}else netClose();});
+function setLang(l,save){
+  LANG=l;document.documentElement.lang=l;if(save)try{localStorage.setItem('po-lang',l);}catch(e){}
+  document.querySelectorAll('[data-en]').forEach(e=>{if(e.dataset.ja===undefined)e.dataset.ja=e.textContent;e.textContent=T(e.dataset.ja,e.dataset.en);});
+  document.querySelectorAll('[data-enp]').forEach(e=>{if(e.dataset.ja===undefined)e.dataset.ja=e.placeholder;e.placeholder=T(e.dataset.ja,e.dataset.enp);});
+  planets.forEach((p,i)=>{$('ch'+i).querySelector('.n span').textContent=p.name;});wps.forEach(w=>{w.dataset.to='';});
+  $('langB').textContent=T('English','日本語');$('langB').lang=T('en','ja');$('howB').textContent=$('how').style.display==='block'?T('もどる','Back'):T('あそびかた','How to play');riderText();setItemUI();layout();
+}
+$('langB').addEventListener('click',()=>setLang(LANG==='en'?'ja':'en',true));
 $('rotB').addEventListener('click',()=>{wantLand=!wantLand;resize();});
 let last=performance.now(),fc=0,slow=0,pr=renderer.getPixelRatio();
 function frame(now){
@@ -800,7 +817,7 @@ function frame(now){
   }
   if(state==='play'){
     karts.forEach(k=>updateKart(k,dt));collide();timeLeft-=dt;
-    const s=Math.ceil(timeLeft);if(s!==lastSec){lastSec=s;if(s<=5&&s>0)beep(660,0.08);if(s===30){toast('のこり30秒！ラストスパート');musicFast();}if(s===10)toast('のこり10秒！');}
+    const s=Math.ceil(timeLeft);if(s!==lastSec){lastSec=s;if(s<=5&&s>0)beep(660,0.08);if(s===30){toast(T('のこり30秒！ラストスパート','30 seconds left! Final sprint'));musicFast();}if(s===10)toast(T('のこり10秒！','10 seconds left!'));}
     if(!net.on&&holeT<0&&timeLeft<HOLE_AT)startHole();if(net.on){netSend(dt);if(timeLeft<=0)timeLeft=0;}
     if(!net.on&&timeLeft<=0){timeLeft=0;updateHud();finish();}
   }
@@ -831,7 +848,7 @@ function frame(now){
   slow=slow*.97+dt*.03;if(fc%90===0&&slow>.027&&pr>1){pr=Math.max(1,pr-.25);renderer.setPixelRatio(pr);resize();} // 重い端末では解像度を自動で下げる
   updateCamera(dt,t);updateWarp();if(fc%6===0)drawMap();renderer.render(scene,camera);
 }
-reset();resize();pick(1,true);requestAnimationFrame(frame);
+reset();setLang(LANG);resize();pick(1,true);requestAnimationFrame(frame);
 window.__pk={net,input,get music(){return{buf:!!mBuf,on:!!mSrc,ctx:actx&&actx.state,rate:mSrc&&mSrc.playbackRate.value};},updateHud,rawPaint,renderer,set yaw(v){yaw=v;},hold(v){drag=v?0:null;},startHole,holeDir,get holeP(){return holeP;},get player(){return player;},say:k=>say(k,'item'),karts,planets,launch,AREA,get state(){return state;},get time(){return timeLeft;},set time(v){timeLeft=v;}};
 })();
 </script>

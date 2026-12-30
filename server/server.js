@@ -81,7 +81,7 @@ wss.on('connection', c => {
     if (m.t === 'quick') return enter(c, [...rooms.values()].find(r => r.pub && r.state === 'lobby' && r.players.length < 4 && r !== c.room) || makeRoom(true), team);
     if (m.t === 'create') return enter(c, makeRoom(false), team);
     if (m.t === 'join') { const r = rooms.get(String(m.code)); if (++c.tries > 20) return c.close();
-      if (!r || r.pub) return send(c, { t: 'err', m: 'その番号の部屋が見つかりません' }); if (r.state !== 'lobby') return send(c, { t: 'err', m: '試合中です。終わるまで待ってください' }); if (r.players.length >= 4) return send(c, { t: 'err', m: '満員です' }); return enter(c, r, team); }
+      if (!r || r.pub) return send(c, { t: 'err', c: 'none', m: 'その番号の部屋が見つかりません' }); if (r.state !== 'lobby') return send(c, { t: 'err', c: 'busy', m: '試合中です。終わるまで待ってください' }); if (r.players.length >= 4) return send(c, { t: 'err', c: 'full', m: '満員です' }); return enter(c, r, team); }
     if (m.t === 'start') { const r = c.room; if (r && !r.pub && r.players[0] === c) start(r); return; }
     if (m.t === 'leave') return leave(c);
   });

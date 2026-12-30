@@ -7,7 +7,8 @@
 set -euo pipefail
 APP=paint-orbit; DIR=/opt/$APP; U=paintorbit; PORT="${PORT:-3400}"
 CF="${CF:-/root/doremi_gakufu/Caddyfile}"; IN=/etc/caddy/Caddyfile
-DOMAIN="${DOMAIN:-orbit.133-117-76-74.sslip.io}"
+DOMAIN="${DOMAIN:-orbit.businessmaker.net}"      # 正式なアドレス
+OLD="orbit.133-117-76-74.sslip.io"; IP=133.117.76.74 # 最初のアドレス（残しておく）
 say() { printf '\n==> %s\n' "$*"; }; die() { echo "中止: $*"; exit 1; }
 main() {
 [ "$(id -u)" = 0 ] || die "root で実行してください"
@@ -45,13 +46,18 @@ curl -fsS "http://127.0.0.1:$PORT/health" || { journalctl -u $APP -n 20 --no-pag
 ufw allow from 172.16.0.0/12 to any port $PORT proto tcp >/dev/null
 
 say "入口（Caddy）"
-if ! grep -q "^$DOMAIN {" "$CF"; then
+for D in "$OLD" "$DOMAIN"; do
+  if grep -q "^$D {" "$CF"; then echo "$D: 設定済み"; continue; fi
+  # DNS がこのサーバーを向く前に足すと証明書の取得が失敗し続けるので、向いてから足す
+  if ! getent ahostsv4 "$D" | grep -q "^$IP "; then echo "$D: DNS がまだ $IP を向いていないため見送り"; continue; fi
   B="$CF.bak-$(date +%Y%m%d%H%M%S)"; cp -p "$CF" "$B"
-  printf '\n%s {\n\treverse_proxy host.docker.internal:%s\n}\n' "$DOMAIN" "$PORT" >> "$CF"
+  printf '\n%s {\n\treverse_proxy host.docker.internal:%s\n}\n' "$D" "$PORT" >> "$CF"
   if docker exec "$C" caddy validate --config $IN --adapter caddyfile >/tmp/$APP-caddy.log 2>&1 && docker exec "$C" caddy reload --config $IN --adapter caddyfile >>/tmp/$APP-caddy.log 2>&1
-  then echo "追加しました（元の設定: $B）"
+  then echo "$D: 追加しました（元の設定: $B）"
   else cat "$B" > "$CF"; tail -5 /tmp/$APP-caddy.log; die "Caddy の設定を元に戻しました"; fi
-else echo "設定済み"; fi
+  sleep 1
+done
+grep -q "^$DOMAIN {" "$CF" || DOMAIN=$OLD
 
 say "確認"
 for i in $(seq 1 20); do R=$(curl -s -m 5 "https://$DOMAIN/health" || true); [ -n "$R" ] && break; sleep 3; done
