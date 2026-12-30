@@ -52,7 +52,7 @@ button{font-family:inherit}
 <div id="msg"></div>
 <div id="toast"></div>
 <div id="pad">
-  <div id="steer"><button class="pb" id="bl" aria-label="左">◀</button><button class="pb" id="br" aria-label="右">▶</button></div>
+  <div id="zone"></div><div id="steer"><button class="pb" id="bl" aria-label="左">◀</button><button class="pb" id="br" aria-label="右">▶</button></div>
   <button class="pb empty" id="item" aria-label="アイテム"><span id="itemIcon">・</span><small id="itemName">アイテム</small><span id="item2"></span></button>
 </div>
 
@@ -94,7 +94,7 @@ button{font-family:inherit}
       <p id="cC"></p><p class="lk" id="cL"></p><div class="sk" id="cS"></div>
     </div>
     <div id="how"><ul>
-      <li>◀ ▶ … ハンドル（アクセルは自動）</li>
+      <li>◀ ▶ … ハンドル。指を置いたまま左右にすべらせてもOK</li>
       <li>通った所が自分の色に。星をいちばん広く塗れば占領</li>
       <li>ワープ … 画面の矢印「▲星の名前」の光の柱へ入ると別の星へ</li>
       <li>宝箱 … 2つまで持てる。右のボタンをタップで使う</li>
@@ -177,6 +177,7 @@ body{background:#05060d}
 #app.land #chips{max-width:min(520px,calc(100% - 300px))}
 .wp{position:fixed;left:0;top:0;display:none;align-items:center;gap:6px;background:rgba(8,10,20,.88);border:2px solid;color:#fff;font-size:12px;font-weight:800;padding:4px 8px;white-space:nowrap;pointer-events:none;will-change:transform}
 .wp i{display:block;width:0;height:0;border:7px solid transparent;border-bottom:13px solid currentColor;border-top:0}.wp u{text-decoration:none;font-size:14px;font-variant-numeric:tabular-nums}
+#zone{position:absolute;left:0;bottom:0;width:66%;height:calc(var(--h)*.5);pointer-events:auto;touch-action:none}#app.land #zone{width:56%;height:calc(var(--h)*.72)}#steer{position:relative;pointer-events:none}#steer .pb{pointer-events:none}
 #item2{position:absolute;right:-4px;top:-8px;width:34px;height:34px;border-radius:50%;background:#07080f;border:2px solid #fff;font-size:17px;display:none;align-items:center;justify-content:center;line-height:1}
 #item{position:relative}#item:not(.empty){animation:pls 1s infinite}@keyframes pls{50%{box-shadow:0 0 0 9px rgba(255,255,255,.28)}}
 #pause{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,6,13,.72)}
@@ -480,11 +481,15 @@ $('mus').addEventListener('click',()=>{mOn=!mOn;$('mus').classList.toggle('off',
 
 /* ---------- 入力 ---------- */
 const input={l:false,r:false};
-function hold(el,key){
-  const set=v=>e=>{e.preventDefault();input[key]=v;el.classList.toggle('on',v);};
-  el.addEventListener('pointerdown',set(true));['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,set(false)));
-}
-hold($('bl'),'l');hold($('br'),'r');
+// 画面の左側全体がハンドル。◀と▶の真ん中より左か右かで決まるので、指を置いたまますべらせて切り替えられる
+const fing=new Map();
+function steerSet(){let v=0;fing.forEach(q=>{v=q;});input.l=v<0;input.r=v>0;$('bl').classList.toggle('on',v<0);$('br').classList.toggle('on',v>0);} // 2本置いたら後の指を優先
+function steerAt(e){const c=el=>{const q=el.getBoundingClientRect();return rot?q.top+q.height/2:q.left+q.width/2;},d=(rot?e.clientY:e.clientX)-(c($('bl'))+c($('br')))/2,was=fing.get(e.pointerId);
+  if(was&&Math.abs(d)<6)return;fing.set(e.pointerId,d<0?-1:1);steerSet();} // 真ん中のわずかなブレでは切り替えない
+function steerOff(){fing.clear();steerSet();}
+$('zone').addEventListener('pointerdown',e=>{e.preventDefault();try{$('zone').setPointerCapture(e.pointerId);}catch(_){}fing.delete(e.pointerId);steerAt(e);});
+$('zone').addEventListener('pointermove',e=>{if(fing.has(e.pointerId))steerAt(e);});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('zone').addEventListener(n,e=>{if(fing.delete(e.pointerId))steerSet();}));
 $('item').addEventListener('pointerdown',e=>{e.preventDefault();useItem(player);});
 function key(e,v){
   if(e.target&&e.target.tagName==='INPUT')return;
@@ -494,7 +499,7 @@ function key(e,v){
   if(e.key===' '&&v&&state==='play'){e.preventDefault();useItem(player);}
 }
 addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));
-addEventListener('blur',()=>{input.l=input.r=false;});
+addEventListener('blur',steerOff);
 addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- 進行 ---------- */
@@ -517,7 +522,7 @@ function startGame(){
   state='countdown';cd=3.2;cdShown=9;
 }
 function setPause(v){ // ひとりのときだけ時間が止まる。オンラインは相手がいるので止まらない
-  if(v){if(state!=='play'&&state!=='countdown')return;input.l=input.r=false;$('bl').classList.remove('on');$('br').classList.remove('on');
+  if(v){if(state!=='play'&&state!=='countdown')return;steerOff();
     $('pT').textContent=net.on?'メニュー':'一時停止';$('pD').textContent=net.on?'オンライン対戦中は、試合は止まりません。':'';$('pD').style.display=net.on?'block':'none';$('pRe').style.display=net.on?'none':'block';$('pQuit').textContent=net.on?'試合から抜ける':'やめる';
     if(!net.on){prevSt=state;state='pause';if(actx)actx.suspend();}$('pause').style.display='flex';return;}
   $('pause').style.display='none';if(state==='pause')state=prevSt;if(actx)actx.resume();
@@ -809,7 +814,7 @@ function frame(now){
   updateCamera(dt,t);updateWarp();renderer.render(scene,camera);
 }
 reset();resize();pick(1,true);requestAnimationFrame(frame);
-window.__pk={net,get music(){return{buf:!!mBuf,on:!!mSrc,ctx:actx&&actx.state,rate:mSrc&&mSrc.playbackRate.value};},updateHud,rawPaint,renderer,set yaw(v){yaw=v;},hold(v){drag=v?0:null;},startHole,holeDir,get holeP(){return holeP;},get player(){return player;},say:k=>say(k,'item'),karts,planets,launch,AREA,get state(){return state;},get time(){return timeLeft;},set time(v){timeLeft=v;}};
+window.__pk={net,input,get music(){return{buf:!!mBuf,on:!!mSrc,ctx:actx&&actx.state,rate:mSrc&&mSrc.playbackRate.value};},updateHud,rawPaint,renderer,set yaw(v){yaw=v;},hold(v){drag=v?0:null;},startHole,holeDir,get holeP(){return holeP;},get player(){return player;},say:k=>say(k,'item'),karts,planets,launch,AREA,get state(){return state;},get time(){return timeLeft;},set time(v){timeLeft=v;}};
 })();
 </script>
 </body>
