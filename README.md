@@ -6,5 +6,5 @@
 - `server/sim.js` 塗りの集計。`public/index.html` の `rawPaint` と同じ計算なので、片方を変えたら両方直す
 - `npm install && npm start` → http://127.0.0.1:3400 ／ `npm test`
 
-設置・更新（Ubuntu、root）：
-`curl -fsSL https://raw.githubusercontent.com/sumisukekun/paint-orbit/main/deploy/setup.sh | bash`
+設置・更新（ConoHa VPS、root。入口は既存の Caddy）：
+初回 `cd /opt && git clone https://github.com/sumisukekun/paint-orbit && bash paint-orbit/deploy/setup.sh` ／ 更新 `bash /opt/paint-orbit/deploy/setup.sh`

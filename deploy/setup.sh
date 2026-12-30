@@ -1,31 +1,27 @@
 #!/usr/bin/env bash
-# PAINT ORBIT 設置・更新スクリプト（サーバーで root として実行。何度実行しても大丈夫）
-#   curl -fsSL https://raw.githubusercontent.com/sumisukekun/paint-orbit/main/deploy/setup.sh | bash
-# 独自ドメインを使う場合： ... | DOMAIN=orbit.businessmaker.net bash
-# 同じサーバーの他のサイト（将棋道場など）の設定には触らない。
+# PAINT ORBIT 設置・更新スクリプト（ConoHa VPS game_gakufu 用。root で実行。何度実行しても大丈夫）
+#   初回：cd /opt && git clone https://github.com/sumisukekun/paint-orbit && bash paint-orbit/deploy/setup.sh
+#   更新：bash /opt/paint-orbit/deploy/setup.sh
+# 入口は既存の Caddy（Docker）。Caddyfile に自分のサイトを1つ足すだけで、他のサイトの設定は変えない。
+# 検証に失敗したら Caddyfile を元に戻す。ソフトの追加・更新やサーバーの再起動はしない。
 set -euo pipefail
-REPO="https://github.com/sumisukekun/paint-orbit.git"; APP=paint-orbit; DIR=/opt/$APP; U=paintorbit
-say() { printf '\n==> %s\n' "$*"; }
-[ "$(id -u)" = 0 ] || { echo "root で実行してください"; exit 1; }
-export DEBIAN_FRONTEND=noninteractive
-IP=$(curl -fsS4 --max-time 5 https://api.ipify.org || hostname -I | awk '{print $1}')
-DOMAIN="${DOMAIN:-orbit.${IP//./-}.sslip.io}"
+APP=paint-orbit; DIR=/opt/$APP; U=paintorbit; PORT="${PORT:-3400}"
+CF="${CF:-/root/doremi_gakufu/Caddyfile}"; IN=/etc/caddy/Caddyfile
+DOMAIN="${DOMAIN:-orbit.133-117-76-74.sslip.io}"
+say() { printf '\n==> %s\n' "$*"; }; die() { echo "中止: $*"; exit 1; }
+main() {
+[ "$(id -u)" = 0 ] || die "root で実行してください"
+command -v node >/dev/null && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 20 ] || die "Node.js 20 以上がありません"
+C=$(docker ps -q --filter ancestor=caddy:2 | head -1); [ -n "$C" ] || die "Caddy が見つかりません"
+[ -f "$CF" ] && docker exec "$C" cat $IN | cmp -s - "$CF" || die "$CF が Caddy の使っている設定と一致しません"
+if ! systemctl is-active -q $APP; then ! ss -ltnH "( sport = :$PORT )" | grep -q . || die "ポート $PORT は使用中です"; fi
 
-say "必要なソフトを確認"
-apt-get update -y >/dev/null; apt-get install -y curl git nginx certbot python3-certbot-nginx >/dev/null
-V=$(node -v 2>/dev/null | sed -E 's/^v([0-9]+).*/\1/' || true)
-if [ "${V:-0}" -lt 20 ]; then curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null; apt-get install -y nodejs >/dev/null; fi
-
-say "プログラムを取得"
-id $U >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin $U
+say "プログラム"
 git config --global --get-all safe.directory | grep -qx "$DIR" || git config --global --add safe.directory "$DIR"
-if [ -d $DIR/.git ]; then git -C $DIR fetch -q --depth 1 origin main; git -C $DIR reset -q --hard origin/main; else git clone -q --depth 1 "$REPO" $DIR; fi
+git -C $DIR fetch -q origin main; git -C $DIR reset -q --hard origin/main
+id $U >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin $U
 chown -R $U:$U $DIR
-( cd $DIR && runuser -u $U -- npm install --omit=dev --no-audit --no-fund )
-
-PORT=$(sed -nE 's/^Environment=PORT=([0-9]+)/\1/p' /etc/systemd/system/$APP.service 2>/dev/null || true)
-if [ -z "$PORT" ]; then for p in 3400 3410 3420 3430; do ss -ltn "( sport = :$p )" | grep -q ":$p" || { PORT=$p; break; }; done; fi
-[ -n "$PORT" ] || { echo "空いているポートがありません"; exit 1; }
+( cd $DIR && runuser -u $U -- npm install --omit=dev --no-audit --no-fund --silent )
 cat > /etc/systemd/system/$APP.service <<UNIT
 [Unit]
 Description=PAINT ORBIT
@@ -34,42 +30,33 @@ After=network.target
 User=$U
 WorkingDirectory=$DIR
 Environment=PORT=$PORT
-Environment=HOST=127.0.0.1
-ExecStart=$(command -v node) server/server.js
+Environment=HOST=0.0.0.0
+ExecStart=$(command -v node) --max-old-space-size=128 server/server.js
 Restart=always
 RestartSec=3
-MemoryMax=400M
+MemoryMax=250M
 NoNewPrivileges=true
 [Install]
 WantedBy=multi-user.target
 UNIT
-systemctl daemon-reload; systemctl enable -q $APP; systemctl restart $APP
+systemctl daemon-reload; systemctl enable -q $APP; systemctl restart $APP; sleep 2
+curl -fsS "http://127.0.0.1:$PORT/health" || { journalctl -u $APP -n 20 --no-pager; die "起動に失敗しました"; }
+# 外からは直接入れず、Docker（Caddy）からだけ通す
+ufw allow from 172.16.0.0/12 to any port $PORT proto tcp >/dev/null
 
-say "公開設定（$DOMAIN）"
-CONF=/etc/nginx/sites-available/$APP
-if ! grep -qs "server_name $DOMAIN;" $CONF; then
-cat > $CONF <<NGX
-map \$http_upgrade \$paint_orbit_conn { default upgrade; '' close; }
-server {
-  listen 80;
-  listen [::]:80;
-  server_name $DOMAIN;
-  location / {
-    proxy_pass http://127.0.0.1:$PORT;
-    proxy_http_version 1.1;
-    proxy_set_header Upgrade \$http_upgrade;
-    proxy_set_header Connection \$paint_orbit_conn;
-    proxy_set_header Host \$host;
-    proxy_read_timeout 3600s;
-  }
+say "入口（Caddy）"
+if ! grep -q "^$DOMAIN {" "$CF"; then
+  B="$CF.bak-$(date +%Y%m%d%H%M%S)"; cp -p "$CF" "$B"
+  printf '\n%s {\n\treverse_proxy host.docker.internal:%s\n}\n' "$DOMAIN" "$PORT" >> "$CF"
+  if docker exec "$C" caddy validate --config $IN --adapter caddyfile >/tmp/$APP-caddy.log 2>&1 && docker exec "$C" caddy reload --config $IN --adapter caddyfile >>/tmp/$APP-caddy.log 2>&1
+  then echo "追加しました（元の設定: $B）"
+  else cat "$B" > "$CF"; tail -5 /tmp/$APP-caddy.log; die "Caddy の設定を元に戻しました"; fi
+else echo "設定済み"; fi
+
+say "確認"
+for i in $(seq 1 20); do R=$(curl -s -m 5 "https://$DOMAIN/health" || true); [ -n "$R" ] && break; sleep 3; done
+echo "PAINT ORBIT: ${R:-まだ応答なし（証明書の取得待ちの可能性）}"
+for d in $(grep -oE '^[a-z0-9.-]+ \{' "$CF" | cut -d' ' -f1); do echo "$d: $(curl -s -m 8 -o /dev/null -w '%{http_code}' "https://$d/" || true)"; done
+echo "アドレス: https://$DOMAIN/"
 }
-NGX
-fi
-ln -sf $CONF /etc/nginx/sites-enabled/$APP
-nginx -t || { rm -f /etc/nginx/sites-enabled/$APP; echo "nginx の設定に問題があったため、公開設定を取り消しました"; exit 1; }
-systemctl reload nginx || systemctl restart nginx
-if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow 80/tcp; ufw allow 443/tcp; fi
-certbot --nginx -n --agree-tos --register-unsafely-without-email -d "$DOMAIN" --redirect || echo "HTTPS の設定に失敗しました（http では開けます）"
-
-sleep 2; say "動作確認"
-curl -fsS "http://127.0.0.1:$PORT/health" && printf '\n\n設置完了： https://%s/\n' "$DOMAIN" || { echo "起動に失敗： journalctl -u $APP -n 50 --no-pager"; exit 1; }
+main "$@"; exit
