@@ -216,8 +216,11 @@ body{background:#05060d}
 'use strict';
 const $=id=>document.getElementById(id);
 const loaded=()=>{const l=$('load');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),320);}};addEventListener('error',loaded);
-if(!window.THREE){loaded();$('err').textContent='3Dライブラリを読み込めませんでした。通信状況を確認して開き直してください。 / Could not load the 3D library. Please reload.';return;}
-if(!window.ART){loaded();$('err').textContent='データを読み込めませんでした。開き直してください。 / Could not load game data. Please reload.';return;}
+// 部品が届かなかったときは、2回まで自動で開き直す
+const again=()=>{try{const k=+(sessionStorage.getItem('po-re')||0);if(k<2){sessionStorage.setItem('po-re',k+1);setTimeout(()=>location.reload(),2500);return true;}}catch(e){}return false;};
+if(window.THREE&&window.ART)try{sessionStorage.removeItem('po-re');}catch(e){}
+if(!window.THREE){if(again())return;loaded();$('err').textContent='3Dライブラリを読み込めませんでした。通信状況を確認して開き直してください。 / Could not load the 3D library. Please reload.';return;}
+if(!window.ART){if(again())return;loaded();$('err').textContent='データを読み込めませんでした。開き直してください。 / Could not load game data. Please reload.';return;}
 const A=window.ART,CH=A.CHARS;
 /* ---------- 言語：?lang=en / ?lang=ja → 前回の選択 → 端末の言語 ---------- */
 let LANG=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('lang')||localStorage.getItem('po-lang');}catch(e){}return q==='en'||q==='ja'?q:/^ja/i.test(navigator.language||'ja')?'ja':'en';})();
@@ -247,7 +250,7 @@ const PLANET_DEF=[
 /* ---------- three.js ---------- */
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});}
-catch(e){$('err').textContent=T('この端末では3D表示（WebGL）が使えないようです。','This device does not seem to support 3D (WebGL).');return;}
+catch(e){loaded();$('err').textContent=T('この端末では3D表示（WebGL）が使えないようです。','This device does not seem to support 3D (WebGL).');return;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05060d);
 // 地平線だけ少し丸く見せる：カメラから離れた物ほど下げる（見た目だけ。走り・塗り・当たりは平地のまま）
