@@ -9,15 +9,24 @@ const { Sim, PLANETS } = require('./sim');
 const PORT = +process.env.PORT || 3400, HOST = process.env.HOST || '127.0.0.1';
 const GAME = +process.env.GAME_TIME || 120, WAIT = +process.env.QUICK_WAIT || 15, HOLE_AT = +process.env.HOLE_AT || 38;
 const MAX_CONN = 400, PUB = path.join(__dirname, '..', 'public');
+// 起動時に読み込み、文字のファイルは圧縮しておく（更新のたびに再起動するので古くならない）
+const zlib = require('zlib'), CACHE = {}, js = 'text/javascript; charset=utf-8', DAY = 86400;
+for (const [n, type, age] of [['index.html', 'text/html; charset=utf-8', 0], ['art.js', js, 0], ['music.js', js, 0], ['three.min.js', js, DAY * 30], ['music.mp3', 'audio/mpeg', DAY], ['chakra-petch-latin-700-italic.woff2', 'font/woff2', DAY * 30], ['dela-gothic-one-latin-400-normal.woff2', 'font/woff2', DAY * 30], ['LICENSES.txt', 'text/plain; charset=utf-8', DAY]]) {
+  const raw = fs.readFileSync(path.join(PUB, n)), o = { raw, type, age, tag: '"' + require('crypto').createHash('sha1').update(raw).digest('hex').slice(0, 16) + '"' };
+  if (/^text/.test(type)) { o.br = zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); o.gz = zlib.gzipSync(raw, { level: 9 }); }
+  CACHE['/' + n] = o; if (n === 'index.html') CACHE['/'] = o;
+}
 let VER = ''; try { VER = require('child_process').execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: path.join(__dirname, '..') }).toString().trim(); } catch (e) { /* git がない環境 */ }
-const FILES = { '/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/art.js': ['art.js', 'text/javascript; charset=utf-8'], '/music.mp3': ['music.mp3', 'audio/mpeg'], '/music.js': ['music.js', 'text/javascript; charset=utf-8'] };
 
 const rooms = new Map(); let nextId = 1;
 const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
   if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ ok: true, game: 'paint-orbit', v: VER, rooms: rooms.size, players: wss.clients.size })); }
-  const f = FILES[u]; if (!f) { res.writeHead(404); return res.end('not found'); }
-  fs.readFile(path.join(PUB, f[0]), (e, b) => { if (e) { res.writeHead(500); return res.end(); } res.writeHead(200, { 'content-type': f[1], 'cache-control': f[0].endsWith('.mp3') ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff' }); res.end(b); });
+  const f = CACHE[u]; if (!f) { res.writeHead(404); return res.end('not found'); }
+  const ae = String(req.headers['accept-encoding'] || ''), enc = f.br && /\bbr\b/.test(ae) ? 'br' : f.gz && /\bgzip\b/.test(ae) ? 'gz' : '';
+  const h = { 'content-type': f.type, 'cache-control': f.age ? 'public, max-age=' + f.age : 'no-cache', 'x-content-type-options': 'nosniff', etag: f.tag }; if (f.br) h.vary = 'accept-encoding';
+  if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, h); return res.end(); }
+  if (enc) h['content-encoding'] = enc === 'br' ? 'br' : 'gzip'; const b = enc ? f[enc] : f.raw; h['content-length'] = b.length; res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : b);
 });
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8192 });
 
