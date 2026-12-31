@@ -424,13 +424,13 @@ const skyG=new THREE.Group();skyG.scale.setScalar(1.5);scene.add(skyG);
 
 /* ---------- 星ごとの空気：地平線の光と、舞うもの（街＝光の粒、砂漠＝砂ぼこり、鉱山＝雪） ---------- */
 const AIR=[{c:0x7a3cff,a:.5,d:0xc9a6ff,v:[0,2.2,0],s:.45},{c:0xff6a24,a:.62,d:0xf0b98a,v:[13,-.6,4],s:.6},{c:0x4fc4ff,a:.55,d:0xffffff,v:[2,-7,1],s:.7}];
-const glow=new THREE.Mesh(new THREE.CylinderGeometry(360,360,240,40,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color()},a:{value:.5}},
-  vertexShader:'varying float h;void main(){h=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'precision mediump float;varying float h;uniform vec3 c;uniform float a;void main(){float k=1.-h;gl_FragColor=vec4(c*a*k*k*k,1.);}'}));
+const glow=new THREE.Mesh(new THREE.CylinderGeometry(360,360,480,40,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color()},a:{value:.5}},
+  vertexShader:'varying float h;void main(){h=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'precision mediump float;varying float h;uniform vec3 c;uniform float a;void main(){float k=h>.4?(1.-h)/.6:mix(.72,1.,h/.4);gl_FragColor=vec4(c*a*k*k*k,1.);}'}));
 glow.frustumCulled=false;scene.add(glow);
 const AN=200,dP=new Float32Array(AN*3),dG=new THREE.BufferGeometry(),dust=new THREE.Points(dG,new THREE.PointsMaterial({size:.5,transparent:true,opacity:.75,depthWrite:false}));
 for(let i=0;i<AN;i++){dP[i*3]=srand()*90;dP[i*3+1]=srand()*40;dP[i*3+2]=srand()*90;}dG.setAttribute('position',new THREE.BufferAttribute(dP,3));dust.frustumCulled=false;scene.add(dust);
 function updateAir(dt){
-  const q=AIR[viewP.idx],c=camera.position;glow.material.uniforms.c.value.setHex(q.c);glow.material.uniforms.a.value=q.a;glow.position.set(c.x,c.y+2,c.z);dust.material.color.setHex(q.d);dust.material.size=q.s;
+  const q=AIR[viewP.idx],c=camera.position;glow.material.uniforms.c.value.setHex(q.c);glow.material.uniforms.a.value=q.a;glow.position.set(c.x,c.y-52,c.z);dust.material.color.setHex(q.d);dust.material.size=q.s;
   for(let i=0;i<AN;i++){const j=i*3,w=1+(i%5)*.15;dP[j]=c.x-45+mod(dP[j]+q.v[0]*dt*w-c.x+45,90);dP[j+1]=mod(dP[j+1]+q.v[1]*dt*w,40);dP[j+2]=c.z-45+mod(dP[j+2]+q.v[2]*dt*w-c.z+45,90);}
   dG.attributes.position.needsUpdate=true;
 }
@@ -474,7 +474,7 @@ function setView(){ // 自分の居る星が変わったら、表示する地面
 function updateFly(k,want,dt){
   const fl=k.fly,q=k.team===3;fl.t+=dt/(FLIGHT_TIME*(q?.8:1));const m=q?62:38;fl.lat=Math.max(-m,Math.min(m,fl.lat+want*dt*(q?62:36)));let pt;
   if(fl.t<.5){const a=fl.t*2;k.h=TOP*a*a;k.n.copy(fl.s).addScaledVector(k.f,55*a);pt=.42*Math.min(1,a*3);}
-  else{if(!fl.ph){fl.ph=1;k.p=fl.to;fl.L=fl.to.pads.find(a=>a.to===fl.from).n.clone().addScaledVector(k.f,50);k.pitch=-.2;if(k===player){$('fl').style.transition='none';$('fl').style.opacity=.75;requestAnimationFrame(()=>{$('fl').style.transition='opacity .45s';$('fl').style.opacity=0;});}}
+  else{if(!fl.ph){fl.ph=1;k.p=fl.to;fl.L=fl.to.pads.find(a=>a.to===fl.from).n.clone().addScaledVector(k.f,50);k.pitch=-.2;if(k===player){$('fl').style.transition='none';$('fl').style.opacity=.5;requestAnimationFrame(()=>{$('fl').style.transition='opacity .45s';$('fl').style.opacity=0;});}}
     const c=Math.max(0,2-fl.t*2);k.h=TOP*c*c;k.n.copy(landAt(k)).addScaledVector(k.f,-90*c);pt=-.62*c;}
   k.pitch+=(pt-k.pitch)*Math.min(1,dt*6);k.pos.set(k.n.x,k.h,k.n.z);
   k.q.copy(basisQ(UP,k.f)).multiply(_q.setFromAxisAngle(_v.set(1,0,0),-k.pitch)).multiply(_q.setFromAxisAngle(_v.set(0,0,1),k.steer*.45));

@@ -1,0 +1,35 @@
+PAINT ORBIT — CrazyGames submission text / 提出フォームに貼る文
+
+[Game name]
+PAINT ORBIT
+
+[Short description]
+Race your kart, splash paint and conquer planets! Out-paint 3 rivals across three worlds, solo or online.
+
+[Description]
+Every road you drive turns your color. In PAINT ORBIT, four riders battle to cover three planets in paint: a neon city, a scrap desert and a frozen mine. Drive straight and you loop all the way around the planet. Jump into a light beam and you launch through space to the next one.
+
+Whoever paints the most of a planet owns it and earns its stars. After 120 seconds, the rider with the most stars wins. Watch out for the VOID: near the end it wipes the paint off one planet!
+
+[Features]
+- Four riders with their own machines and skills: DRIP, ORCA, LUNA and MOSS
+- Three planets to paint, with instant jumps between them
+- Paint bombs, turbo and wide paint. Hold up to two items
+- Solo against CPU riders, or online for up to 4 players
+- Private rooms: share a 4-digit code with friends
+
+[Controls]
+Steer: Left/Right arrows or A/D
+Use item: Space   Use second item: E or Shift
+Pause: P
+Mobile: slide your left thumb to steer, tap the round buttons to use items
+
+[Settings / 設定]
+Orientation: Landscape    Mobile friendly: Yes
+Multiplayer: Online, 1-4 players (CPU riders fill empty seats)
+Suggested category: Driving / .io    Tags: kart, paint, territory, multiplayer, 3D
+Languages: English, Japanese
+In-game purchases: No    External ads: No
+
+[Credits]
+three.js (MIT), Chakra Petch and Dela Gothic One fonts (SIL OFL 1.1). Music and art are original.
