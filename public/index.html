@@ -503,11 +503,15 @@ function beep(f,d,type,vol){
 
 /* ---------- 音楽（曲は music.js が端末の中で作る） ---------- */
 let mOn=true,mWant=false,mBuf=null,mSrc=null,mLoad=false;
-function loadMusic(){if(mLoad||!window.MUSIC)return;mLoad=true;MUSIC.make().then(d=>{if(!actx)return;const b=actx.createBuffer(2,d.l.length,d.sr);b.getChannelData(0).set(d.l);b.getChannelData(1).set(d.r);mBuf=b;if(mWant)music(true);}).catch(()=>{});}
+// ふつうは music.mp3 を使う（端末で計算して作ると、始まりの数秒が重くなるため）。読めないときだけ music.js で作る
+const mFile=fetch('music.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).catch(()=>null);
+function loadMusic(){if(mLoad)return;mLoad=true;mFile.then(b=>b?new Promise((ok,ng)=>actx.decodeAudioData(b,ok,ng)):Promise.reject()).then(b=>{mBuf=b;mLoop=true;if(mWant)music(true);}).catch(makeMusic);}
+let mLoop=false;
+function makeMusic(){if(window.MUSIC)MUSIC.make().then(d=>{if(!actx)return;const b=actx.createBuffer(2,d.l.length,d.sr);b.getChannelData(0).set(d.l);b.getChannelData(1).set(d.r);mBuf=b;if(mWant)music(true);}).catch(()=>{});}
 function music(go){
   mWant=go;if(mSrc){try{mSrc.stop();}catch(e){}mSrc=null;}
   if(!go||!mOn||!actx||!mBuf)return;const g=actx.createGain();g.gain.value=.55;g.connect(actx.destination);
-  mSrc=actx.createBufferSource();mSrc.buffer=mBuf;mSrc.loop=true;mSrc.connect(g);mSrc.start();
+  mSrc=actx.createBufferSource();mSrc.buffer=mBuf;mSrc.loop=true;mSrc.connect(g);if(mLoop){mSrc.loopStart=.15;mSrc.loopEnd=.15+32*16*60/132/4;mSrc.start(0,.15);}else mSrc.start();
 }
 function musicFast(){if(mSrc)mSrc.playbackRate.linearRampToValueAtTime?(mSrc.playbackRate.setValueAtTime(1,actx.currentTime),mSrc.playbackRate.linearRampToValueAtTime(1.09,actx.currentTime+.8)):0;}
 $('mus').addEventListener('click',()=>{mOn=!mOn;$('mus').classList.toggle('off',!mOn);music(true);});
@@ -536,7 +540,7 @@ addEventListener('blur',steerOff);
 addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- 進行 ---------- */
-let used=false,prevSt='play',state='title',timeLeft=GAME_TIME,cd=0,cdShown=9,hudT=0,toastT=0,lastSec=999;
+let used=false,prevSt='play',state='title',timeLeft=GAME_TIME,cd=0,cdT=0,cdShown=9,hudT=0,toastT=0,lastSec=999;
 function toast(s,d){$('toast').textContent=s;$('toast').style.opacity=1;toastT=d||1.4;}
 function setItemUI(pop){
   const a=player.item,b=player.item2;$('item').classList.toggle('empty',!a);$('item2').classList.toggle('empty',!b);
@@ -556,7 +560,7 @@ function reset(){
 }
 function startGame(){
   initAudio();music(true);document.documentElement.style.setProperty('--ac',TEAMS[player.team].hex);$('mus').style.display='block';$('pau').style.display='flex';$('map').style.display='block';$('pause').style.display='none';state='countdown';reset();say(player,'start');karts.forEach(k=>scene.add(k.mesh));camera.clearViewOffset();$('recB').style.display=$('langB').style.display=$('rotB').style.display='none';$('title').style.display=$('result').style.display='none';$('hud').style.display='block';$('pad').style.display='flex';
-  state='countdown';cd=3.2;cdShown=9;
+  state='countdown';cd=3.2;cdShown=9;cdT=performance.now();
 }
 function setPause(v){ // ひとりのときだけ時間が止まる。オンラインは相手がいるので止まらない
   if(v){if(state!=='play'&&state!=='countdown')return;steerOff();
@@ -846,7 +850,7 @@ function frame(now){
   if(stageOn()){drawStage(dt,t);return;}
   if(state==='pause'){renderer.render(scene,camera);return;}
   if(state==='countdown'){
-    cd-=dt;const n=Math.ceil(cd-0.2);
+    if(net.on)cd=3.2-(performance.now()-cdT)/1000;else cd-=dt;const n=Math.ceil(cd-0.2);
     if(n!==cdShown){cdShown=n;$('msg').textContent=n>0?n:'GO!';beep(n>0?440:880,n>0?0.15:0.4);}
     if(cd<=0.2){state='play';setTimeout(()=>{if(state==='play'||state==='pause')$('msg').textContent='';},600);}
   }
