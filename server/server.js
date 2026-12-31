@@ -26,9 +26,9 @@ const cast = (r, o) => { const s = JSON.stringify(o); r.players.forEach(p => sen
 const lobby = r => cast(r, { t: 'room', code: r.code, pub: r.pub, host: r.players[0] && r.players[0].id, in: r.pub && r.startAt ? Math.max(0, Math.ceil((r.startAt - Date.now()) / 1000)) : null, players: r.players.map(p => ({ id: p.id, team: p.team })) });
 const owners = r => { const h = r.players[0].id, o = [0, h, h, h, h]; r.players.forEach(p => { o[p.team] = p.id; }); r.owner = o; return o; };
 
-function makeRoom(pub) {
+function makeRoom(pub, rev) {
   let code; do { code = String(1000 + Math.floor(Math.random() * 9000)); } while (rooms.has(code));
-  const r = { code, pub, players: [], state: 'lobby', startAt: 0, timers: [] }; rooms.set(code, r); return r;
+  const r = { code, pub, rev, players: [], state: 'lobby', startAt: 0, timers: [] }; rooms.set(code, r); return r;
 }
 function enter(c, r, team) {
   leave(c); const used = r.players.map(p => p.team);
@@ -76,12 +76,12 @@ wss.on('connection', c => {
   c.id = nextId++; c.alive = true; c.budget = 300; c.msgs = 0; c.on('pong', () => { c.alive = true; }); c.on('error', () => {}); c.on('close', () => leave(c));
   c.on('message', d => {
     if (++c.msgs > 60) return; let m; try { m = JSON.parse(d); } catch (e) { return; } if (!m || typeof m !== 'object') return;
-    const team = [1, 2, 3, 4].includes(m.team) ? m.team : 1;
+    const team = [1, 2, 3, 4].includes(m.team) ? m.team : 1, rev = Number.isInteger(m.rev) ? m.rev : 0; // rev：ゲームの版。違う版どうしは景色や箱の位置が合わない
     if (m.t === 'm') return game(c, m);
-    if (m.t === 'quick') return enter(c, [...rooms.values()].find(r => r.pub && r.state === 'lobby' && r.players.length < 4 && r !== c.room) || makeRoom(true), team);
-    if (m.t === 'create') return enter(c, makeRoom(false), team);
+    if (m.t === 'quick') return enter(c, [...rooms.values()].find(r => r.pub && r.rev === rev && r.state === 'lobby' && r.players.length < 4 && r !== c.room) || makeRoom(true, rev), team);
+    if (m.t === 'create') return enter(c, makeRoom(false, rev), team);
     if (m.t === 'join') { const r = rooms.get(String(m.code)); if (++c.tries > 20) return c.close();
-      if (!r || r.pub) return send(c, { t: 'err', c: 'none', m: 'その番号の部屋が見つかりません' }); if (r.state !== 'lobby') return send(c, { t: 'err', c: 'busy', m: '試合中です。終わるまで待ってください' }); if (r.players.length >= 4) return send(c, { t: 'err', c: 'full', m: '満員です' }); return enter(c, r, team); }
+      if (!r || r.pub) return send(c, { t: 'err', c: 'none', m: 'その番号の部屋が見つかりません' }); if (r.rev !== rev) return send(c, { t: 'err', c: 'ver', m: 'ゲームの版が違います' }); if (r.state !== 'lobby') return send(c, { t: 'err', c: 'busy', m: '試合中です。終わるまで待ってください' }); if (r.players.length >= 4) return send(c, { t: 'err', c: 'full', m: '満員です' }); return enter(c, r, team); }
     if (m.t === 'start') { const r = c.room; if (r && !r.pub && r.players[0] === c) start(r); return; }
     if (m.t === 'leave') return leave(c);
   });

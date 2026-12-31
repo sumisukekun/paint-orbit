@@ -26,10 +26,10 @@ button{font-family:inherit}
 #hud{position:fixed;left:0;right:0;top:0;padding:8px;pointer-events:none;display:none}
 #chips{display:flex;gap:6px;max-width:560px;margin:0 auto}
 .chip{flex:1;min-width:0;background:rgba(20,26,51,.78);border:3px solid #56608c;border-radius:14px;padding:5px 7px 6px;box-sizing:border-box}
-.chip .n{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:-.04em;font-weight:800;white-space:nowrap}
+.chip .n{display:flex;justify-content:space-between;font-size:11px;letter-spacing:-.04em;font-weight:800;white-space:nowrap}
 .chip .s{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#59628a;margin:4px 0 3px}
 .chip .s i{display:block;height:100%}
-.chip .o{font-size:10px;letter-spacing:-.03em;font-weight:700;white-space:nowrap;overflow:hidden}
+.chip .o{font-size:11px;letter-spacing:-.03em;font-weight:700;white-space:nowrap;overflow:hidden}
 .chip.here .n span:first-child::before{content:"▼"}
 #row{display:flex;justify-content:space-between;align-items:center;margin:7px auto 0;max-width:560px}
 #me{font-weight:800;font-size:15px;background:var(--pink);padding:5px 12px;border-radius:12px}
@@ -172,11 +172,11 @@ body{background:#05060d}
 #chips{align-items:flex-start}
 .chip{border:3px solid var(--p)}.chip.here{flex:2;background:rgba(8,10,20,.94);box-shadow:0 0 14px var(--p)}.chip .n span:first-child::before{content:"◆";color:var(--p);margin-right:2px}.chip .n span:last-child{text-shadow:0 0 3px #000}
 .chip .n{font-size:11px;align-items:center;gap:4px}.chip.here .n{font-size:13px}
-.chip.here .n span:first-child::before{content:"いまここ";background:var(--p);color:#07080f;font-size:10px;padding:1px 5px;margin-right:5px}
+.chip.here .n span:first-child::before{content:"いまここ";background:var(--p);color:#07080f;font-size:11px;padding:1px 5px;margin-right:5px}
 .chip .s{height:8px}.chip.here .s{height:10px}
 .chip .o{display:flex;align-items:baseline;gap:4px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0;overflow:visible}
 .chip .o em{font-style:normal}.chip .o em::before{content:"";display:inline-block;width:6px;height:9px;margin-right:2px;background:currentColor}
-.chip .o .my{font-size:13px}.chip.here .o .my{font-size:20px;line-height:1}#app:not(.land) .chip .o{letter-spacing:-.05em;gap:3px}#app:not(.land) .chip .o .my small{display:none}.chip .o .my small{font-size:10px;margin-right:2px;color:#fff}
+.chip .o .my{font-size:13px}.chip.here .o .my{font-size:20px;line-height:1}#app:not(.land) .chip .o{letter-spacing:-.05em;gap:3px}#app:not(.land) .chip .o .my small{display:none}.chip .o .my small{font-size:11px;margin-right:2px;color:#fff}
 #me small{display:block;font-size:11px;font-style:normal;line-height:1.2}
 #mus{top:142px}#live{list-style:none;margin:0;padding:0;width:128px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
 #live li{display:flex;align-items:center;gap:4px;height:20px;margin:0 0 2px;padding:0 6px 0 0;background:rgba(8,10,20,.82);color:#fff}
@@ -190,10 +190,13 @@ body{background:#05060d}
 #app.land #recB{left:24px;top:116px}#app:not(.land) #recB{left:50%;top:92px;transform:translateX(-50%)}#app:not(.land) #langB{transform:translateX(calc(-100% - 68px))!important}#app:not(.land) #rotB{margin-left:68px!important}#recX{width:110px}
 #pau{position:fixed;right:58px;top:142px;width:44px;height:44px;border:0;background:rgba(8,10,20,.7);color:#fff;display:none;align-items:center;justify-content:center;gap:5px;padding:0}
 #pau i{display:block;width:5px;height:18px;background:#fff}#app.land #pau{top:56px;right:76px}
-#app.land #chips{max-width:min(520px,calc(100% - 300px))}
+#app.land #chips{max-width:min(540px,calc(100% - 290px))}.chip{padding:5px 6px 6px}.chip .n span:first-child{overflow:hidden}.chip.here{flex:1.7!important}
 .wp{position:fixed;left:0;top:0;display:none;align-items:center;gap:6px;background:rgba(8,10,20,.88);border:2px solid;color:#fff;font-size:12px;font-weight:800;padding:4px 8px;white-space:nowrap;pointer-events:none;will-change:transform}
 .wp i{display:block;width:0;height:0;border:7px solid transparent;border-bottom:13px solid currentColor;border-top:0}.wp u{text-decoration:none;font-size:14px;font-variant-numeric:tabular-nums}
 #zone{position:absolute;left:0;bottom:0;width:66%;height:calc(var(--h)*.5);pointer-events:auto;touch-action:none}#app.land #zone{width:56%;height:calc(var(--h)*.72)}#steer{position:relative;pointer-events:none}#steer .pb{pointer-events:none}
+#tut{position:fixed;left:50%;bottom:calc(var(--h)*.3);transform:translateX(-50%);display:none;align-items:center;gap:10px;background:#fff;color:#07080f;font-weight:800;font-size:15px;padding:9px 6px 9px 14px;box-shadow:0 0 0 4px rgba(7,8,15,.55);width:max-content;max-width:min(430px,86%);animation:tin .3s}@keyframes tin{0%{opacity:0}100%{opacity:1}}
+#app.land #tut{bottom:18px;max-width:calc(100% - 440px)}#tutI{font-size:19px;flex:none;line-height:1;color:var(--ac)}#tutC{flex:none;width:30px;height:30px;border:0;background:none;font-size:14px;font-weight:800;color:#555}
+#pad.teach #bl,#pad.teach #br{animation:pls 1s infinite;background:var(--ac)}
 #map{position:fixed;right:8px;top:194px;width:108px;height:108px;display:none;pointer-events:none}#app.land #map{right:24px;top:106px}
 #app:not(.land) #toast{right:124px;font-size:16px}#app:not(.land) #bub{top:142px}
 #langB{position:fixed;left:50%;top:92px;transform:translateX(-50%);height:36px;padding:0 16px;border:2px solid #fff;background:rgba(8,10,20,.75);color:#fff;font-weight:800;font-size:14px;display:none}#app:not(.land) #langB{transform:translateX(calc(-100% - 5px))}#app:not(.land) #rotB{left:50%;right:auto;bottom:auto;top:92px;height:36px;margin-left:5px}#app.land #langB{left:24px;top:72px;transform:none}#app.land #how ul{font-size:12.5px;line-height:1.4;margin:0 0 8px}#app.land #how li{margin:0 0 5px}html[lang=en] #how ul{line-height:1.4}html[lang=en] #how li{margin:0 0 6px}html[lang=en] .chip.here .n span:first-child::before{content:"HERE"}html[lang=en] .go{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700}html[lang=en] #logo small{letter-spacing:.06em;font-size:.36em}
@@ -209,7 +212,8 @@ body{background:#05060d}
 <canvas id="map" width="216" height="216" role="img" aria-label="いまいる星の塗り具合の地図"></canvas>
 <button id="pau" aria-label="一時停止"><i></i><i></i></button>
 <div id="pause"><div class="sheet"><h2 id="pT"></h2><p id="pD"></p><button class="go mp" id="pGo" data-en="Resume">つづける</button><button class="go sub mp" id="pRe" data-en="Restart">はじめから</button><button class="go sub mp" id="pQuit"></button></div></div>
-<div id="fl" style="position:fixed;inset:0;background:#cfe0ff;opacity:0;pointer-events:none"></div><div id="spd"></div><button id="rotB"></button><button id="langB" lang="en">English</button><button id="recB" data-en="🏆 Ranking">🏆 ランキング</button><button id="mus" aria-label="音楽のオン・オフ">♪</button>
+<div id="fl" style="position:fixed;inset:0;background:#cfe0ff;opacity:0;pointer-events:none"></div><div id="tut"><b id="tutI"></b><span id="tutX"></span><button id="tutC" aria-label="ガイドを閉じる">✕</button></div>
+<div id="spd"></div><button id="rotB"></button><button id="langB" lang="en">English</button><button id="recB" data-en="🏆 Ranking">🏆 ランキング</button><button id="mus" aria-label="音楽のオン・オフ">♪</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="art.js"></script>
@@ -224,10 +228,10 @@ const A=window.ART,CH=A.CHARS;
 /* ---------- 言語：?lang=en / ?lang=ja → 前回の選択 → 端末の言語 ---------- */
 let LANG=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('lang')||localStorage.getItem('po-lang');}catch(e){}return q==='en'||q==='ja'?q:/^ja/i.test(navigator.language||'ja')?'ja':'en';})();
 const T=(ja,en)=>LANG==='en'?en:ja,ct=t=>LANG==='en'?CH[t].en:CH[t],ord=n=>T(n+'位',n+(['st','nd','rd'][n-1]||'th'));
-let rot=false,wantLand=true,SW=innerWidth,SH=innerHeight;
+let UI=1,rot=false,wantLand=true,SW=innerWidth,SH=innerHeight;
 function layout(){ // 縦持ちでも横画面で遊べるよう、画面そのものを90度回す
-  const w=innerWidth,h=innerHeight,a=$('app');rot=wantLand&&h>w&&Math.min(w,h)<700;SW=rot?h:w;SH=rot?w:h;
-  a.classList.toggle('rot',rot);a.classList.toggle('land',SW>SH);a.style.cssText=rot?'width:'+SW+'px;height:'+SH+'px;transform:translateX('+w+'px) rotate(90deg)':'';
+  const w=innerWidth,h=innerHeight,a=$('app');rot=wantLand&&h>w&&Math.min(w,h)<700;SW=rot?h:w;SH=rot?w:h;UI=rot?1:w>h?Math.max(1,Math.min(2.4,h/560,w/980)):Math.max(1,Math.min(2,w/500));SW=Math.round(SW/UI);SH=Math.round(SH/UI); // 大きい画面では文字とボタンも拡大する
+  a.classList.toggle('rot',rot);a.classList.toggle('land',SW>SH);a.style.cssText=rot?'width:'+SW+'px;height:'+SH+'px;transform:translateX('+w+'px) rotate(90deg)':UI>1?'position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;width:'+SW+'px;height:'+SH+'px;transform:scale('+w/SW+','+h/SH+')':'';
   a.style.setProperty('--h',SH+'px');$('rotB').textContent=wantLand?T('縦にする','Portrait'):T('横にする','Landscape');
 }
 layout();
@@ -242,9 +246,9 @@ const TEAMS=[null,
   {name:CH[4].name,hex:'#4cf03c',c:0x4cf03c,rgb:[76,240,60]}];
 const ITEMS={bomb:{icon:'💣',get name(){return T('ペンキ爆弾','Paint bomb');}},turbo:{icon:'⚡',get name(){return T('ターボ','Turbo');}},wide:{icon:'🌊',get name(){return T('ワイド塗り','Wide paint');}}};
 const PLANET_DEF=[
-  {nm:['ネオン街','Neon City'],icon:'01',pts:3,W:300,R:62, base:[74,81,112],alt:[104,114,158],mark:'spire',big:'tower',bigN:15,flora:[['pylon',190],['block',190]],popo:18,boxes:11},
-  {nm:['廃鉄砂漠','Scrap Desert'],icon:'02',pts:2,W:270,R:56,base:[138,96,74],alt:[112,74,58],mark:'rig',big:'wreck',bigN:11,flora:[['scrap',110],['rebar',100]],popo:12,boxes:9},
-  {nm:['氷結鉱山','Frost Mine'],icon:'03',pts:1,W:240,R:50,base:[104,134,172],alt:[140,176,212],mark:'drill',big:'ice',bigN:9,flora:[['gem',90],['lamp',55]],popo:9,boxes:7}];
+  {nm:['ネオン街','Neon City'],icon:'01',pts:3,W:300,R:62, base:[74,81,112],alt:[104,114,158],mark:'spire',big:[['tower',12],['board',5]],flora:[['pylon',190],['block',190]],popo:18,boxes:11},
+  {nm:['廃鉄砂漠','Scrap Desert'],icon:'02',pts:2,W:270,R:56,base:[138,96,74],alt:[112,74,58],mark:'rig',big:[['mesa',9],['wreck',5],['hull',4],['tires',5]],flora:[['scrap',70],['rebar',60],['barrel',60],['rock',90]],popo:12,boxes:9},
+  {nm:['氷結鉱山','Frost Mine'],icon:'03',pts:1,W:240,R:50,base:[104,134,172],alt:[140,176,212],mark:'drill',big:[['ice',7],['berg',6],['mine',3]],flora:[['gem',60],['lamp',40],['shard',80],['drift',70]],popo:9,boxes:7}];
 
 /* ---------- three.js ---------- */
 let renderer;
@@ -368,18 +372,18 @@ planets.forEach(p=>planets.filter(q=>q!==p).forEach((q,qi)=>{
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(3,2.4,46,24,1,true),new THREE.MeshBasicMaterial({color:padCol[q.idx],transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=23;
   g.add(beam);g.scale.setScalar(2);g.traverse(o=>{o.frustumCulled=false;});p.grp.add(g);p.pads.push({n:d,to:q,rings,g});
 }));
-const BIG=2.1,GREY=new THREE.Color(0x767d99),TINT=[GREY].concat([1,2,3,4].map(t=>new THREE.Color(TEAMS[t].c).lerp(new THREE.Color(0xffffff),.16)));
+const BIG=2.1,BARE=[0x767d99,0xa58c7c,0xa6bbdf].map(c=>new THREE.Color(c)),GREY=new THREE.Color(0x767d99),TINT=[GREY].concat([1,2,3,4].map(t=>new THREE.Color(TEAMS[t].c).lerp(new THREE.Color(0xffffff),.16)));
 planets.forEach(p=>{
   const used=p.pads.map(a=>({n:a.n,r:11})).concat(p.idx?[]:STARTS.map(n=>({n,r:9})));
   const place=(r,tries)=>{let n;for(let i=0;i<tries;i++){n=V(srand()*p.W,0,srand()*p.W);if(used.every(u=>dist(p,u.n,n)>u.r+r))return n;}return null;};
   const putBig=(kind,gap)=>{const n=place(gap,900);if(!n)return;const o=A.makeBig(kind);o.r*=BIG;o.g.quaternion.setFromAxisAngle(UP,srand()*6.28);p.grp.add(o.g);
     used.push({n,r:o.r+1});p.rockList.push({n,r:o.r});p.bigs.push({n,mat:o.mat,g:o.g,o:0,pop:0});};
-  putBig(p.mark,16);for(let i=0;i<p.bigN;i++)putBig(p.big,12);p.bigs.forEach(b=>b.g.scale.setScalar(BIG));
+  putBig(p.mark,16);p.big.forEach(b=>{for(let i=0;i<b[1];i++)putBig(b[0],b[0]==='hull'||b[0]==='berg'?15:12);});p.bigs.forEach(b=>b.g.scale.setScalar(BIG));
   for(let i=0;i<p.boxes;i++){const n=place(6,400)||V(srand()*p.W,0,srand()*p.W),m=A.capsule();m.scale.setScalar(2);p.grp.add(m);used.push({n,r:3});p.boxList.push({n,mesh:m,cool:0});}
   p.flora.concat([['drone',p.popo]]).forEach(f=>{
     const geo=A.FLORA[f[0]](),mat=A.toon(),im=new THREE.InstancedMesh(geo,mat,f[1]),ol=new THREE.InstancedMesh(geo,A.outline(.045),f[1]);ol.instanceMatrix=im.instanceMatrix;im.frustumCulled=ol.frustumCulled=false;p.grp.add(im,ol);
-    const list=[];for(let i=0;i<f[1];i++){const n=place(.6,60)||V(srand()*p.W,0,srand()*p.W);used.push({n,r:.8});im.setColorAt(i,GREY);
-      list.push({n,cx:1e9,cz:0,q:new THREE.Quaternion().setFromAxisAngle(UP,srand()*6.28),s:(.85+srand()*.6)*(f[0]==='drone'?2.2:2.8),o:0,v:0,cur:.1,col:GREY.clone(),live:true,ph:srand()*6});}
+    const list=[];for(let i=0;i<f[1];i++){const n=place(.6,60)||V(srand()*p.W,0,srand()*p.W);used.push({n,r:.8});im.setColorAt(i,BARE[p.idx]);
+      list.push({n,cx:1e9,cz:0,q:new THREE.Quaternion().setFromAxisAngle(UP,srand()*6.28),s:(.85+srand()*.6)*(f[0]==='drone'?2.2:2.8),o:0,v:0,cur:.1,col:BARE[p.idx].clone(),live:true,ph:srand()*6});}
     p.plants.push({im,ol,list,popo:f[0]==='drone'});
   });
 });
@@ -392,13 +396,13 @@ function updateFlora(p,dt,t,near){ // いま居る星だけ動かす。塗られ
       const cx=Math.round((ax-f.n.x)/W),cz=Math.round((az-f.n.z)/W),mv=cx!==f.cx||cz!==f.cz;f.cx=cx;f.cz=cz;
       let sq=false;const x=f.n.x+cx*W,z=f.n.z+cz*W;for(const k of near){const u=k.mesh.position.x-x,v=k.mesh.position.z-z;if(u*u+v*v<14){sq=true;f.live=true;break;}}
       if(!mv&&!f.live&&!(b.popo&&f.o))return;
-      const tg=(f.o?1:.62)*(sq?.28:1);f.v+=((tg-f.cur)*130-f.v*9)*dt;f.cur=Math.max(.1,Math.min(1.6,f.cur+f.v*dt));f.col.lerp(TINT[f.o],Math.min(1,dt*7));
-      if(!sq&&Math.abs(tg-f.cur)<.004&&Math.abs(f.v)<.02){f.live=false;f.col.copy(TINT[f.o]);}
+      const tg=(f.o?1:.62)*(sq?.28:1);f.v+=((tg-f.cur)*130-f.v*9)*dt;f.cur=Math.max(.1,Math.min(1.6,f.cur+f.v*dt));f.col.lerp(f.o?TINT[f.o]:BARE[p.idx],Math.min(1,dt*7));
+      if(!sq&&Math.abs(tg-f.cur)<.004&&Math.abs(f.v)<.02){f.live=false;f.col.copy(f.o?TINT[f.o]:BARE[p.idx]);}
       const hop=b.popo&&f.o?Math.sin(t*2.5+f.ph)*.5+.6:0,w=f.s*(1.25-.25*f.cur)*(f.o?1:.85);
       _v.set(x,hop-.03,z);_s.set(w,f.s*f.cur,w);im4(b.im,i,_v,f.q,_s);b.im.setColorAt(i,f.col);ch=true;});
     if(ch){b.im.instanceMatrix.needsUpdate=true;b.im.instanceColor.needsUpdate=true;}});
   p.bigs.forEach((b,i)=>{b.g.position.copy(surf(p,b.n,-.3));if((fc+i*3)%12===0){let c=[0,0,0,0,0],best=0;for(let q=0;q<8;q++)c[ownerAt(p,_v.set(b.n.x+Math.sin(q*.785)*8,0,b.n.z+Math.cos(q*.785)*8))]++;for(let q=1;q<5;q++)if(c[q]>=2&&c[q]>c[best]*(best?1:0))best=q;if(best!==b.o){b.o=best;b.pop=1;}}
-    b.mat.color.lerp(TINT[b.o],Math.min(1,dt*5));if(b.pop>0){b.pop=Math.max(0,b.pop-dt*1.6);const e=Math.sin(b.pop*14)*b.pop*.12;b.g.scale.set(BIG*(1-e),BIG*(1+e),BIG*(1-e));}});
+    b.mat.color.lerp(b.o?TINT[b.o]:BARE[p.idx],Math.min(1,dt*5));if(b.pop>0){b.pop=Math.max(0,b.pop-dt*1.6);const e=Math.sin(b.pop*14)*b.pop*.12;b.g.scale.set(BIG*(1-e),BIG*(1+e),BIG*(1-e));}});
   p.pads.forEach(a=>{a.g.position.copy(surf(p,a.n));a.rings.forEach((r,i)=>{const h=(t*.55+i/3)%1;r.position.y=.8+h*15;r.scale.setScalar(1.15-h*.45);});});
   p.boxList.forEach(b=>{b.mesh.position.copy(surf(p,b.n,4));b.mesh.quaternion.setFromAxisAngle(UP,t*1.5);});
 }
@@ -417,6 +421,19 @@ const skyG=new THREE.Group();skyG.scale.setScalar(1.5);scene.add(skyG);
   const rg=A.FAR.ringed();rg.position.set(-250,120,250);rg.rotation.set(.5,0,.35);
   skyG.add(far,moon,rg);
 })();
+
+/* ---------- 星ごとの空気：地平線の光と、舞うもの（街＝光の粒、砂漠＝砂ぼこり、鉱山＝雪） ---------- */
+const AIR=[{c:0x7a3cff,a:.5,d:0xc9a6ff,v:[0,2.2,0],s:.45},{c:0xff6a24,a:.62,d:0xf0b98a,v:[13,-.6,4],s:.6},{c:0x4fc4ff,a:.55,d:0xffffff,v:[2,-7,1],s:.7}];
+const glow=new THREE.Mesh(new THREE.CylinderGeometry(360,360,240,40,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color()},a:{value:.5}},
+  vertexShader:'varying float h;void main(){h=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'precision mediump float;varying float h;uniform vec3 c;uniform float a;void main(){float k=1.-h;gl_FragColor=vec4(c*a*k*k*k,1.);}'}));
+glow.frustumCulled=false;scene.add(glow);
+const AN=200,dP=new Float32Array(AN*3),dG=new THREE.BufferGeometry(),dust=new THREE.Points(dG,new THREE.PointsMaterial({size:.5,transparent:true,opacity:.75,depthWrite:false}));
+for(let i=0;i<AN;i++){dP[i*3]=srand()*90;dP[i*3+1]=srand()*40;dP[i*3+2]=srand()*90;}dG.setAttribute('position',new THREE.BufferAttribute(dP,3));dust.frustumCulled=false;scene.add(dust);
+function updateAir(dt){
+  const q=AIR[viewP.idx],c=camera.position;glow.material.uniforms.c.value.setHex(q.c);glow.material.uniforms.a.value=q.a;glow.position.set(c.x,c.y+2,c.z);dust.material.color.setHex(q.d);dust.material.size=q.s;
+  for(let i=0;i<AN;i++){const j=i*3,w=1+(i%5)*.15;dP[j]=c.x-45+mod(dP[j]+q.v[0]*dt*w-c.x+45,90);dP[j+1]=mod(dP[j+1]+q.v[1]*dt*w,40);dP[j+2]=c.z-45+mod(dP[j+2]+q.v[2]*dt*w-c.z+45,90);}
+  dG.attributes.position.needsUpdate=true;
+}
 
 /* ---------- ブラックホール ---------- */
 const gk=A.gokkun(),hole=gk.g;hole.visible=false;scene.add(hole);
@@ -497,7 +514,7 @@ function voice(id){for(let i=0;i<4;i++)setTimeout(()=>beep(CH[id].pitch*(i%2?1.5
 function say(k,key){$('bubI').src=icons[k.team];$('bubT').textContent=ct(k.team).say[key];$('bub').style.opacity=1;bubT=1.9;voice(k.team);if(key!=='hit'&&key!=='lost')k.joy=1.3;}
 function initAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();if(navigator.audioSession)navigator.audioSession.type='playback';loadMusic();}catch(e){actx=null;}}
 function beep(f,d,type,vol){
-  if(!actx)return;
+  if(sdkMute||!actx)return;
   try{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||0.07,actx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}
 }
@@ -506,12 +523,13 @@ function beep(f,d,type,vol){
 let mOn=true,mWant=false,mBuf=null,mSrc=null,mLoad=false;
 // ふつうは music.mp3 を使う（端末で計算して作ると、始まりの数秒が重くなるため）。読めないときだけ music.js で作る
 const mFile=fetch('music.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).catch(()=>null);
-function loadMusic(){if(mLoad)return;mLoad=true;mFile.then(b=>b?new Promise((ok,ng)=>actx.decodeAudioData(b,ok,ng)):Promise.reject()).then(b=>{mBuf=b;mLoop=true;if(mWant)music(true);}).catch(makeMusic);}
+const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,mDec=mFile.then(b=>b&&OAC?new Promise((ok,ng)=>new OAC(2,1,44100).decodeAudioData(b,ok,ng)):Promise.reject());mDec.catch(()=>{}); // 試合の出だしが重くならないよう、開いたときに展開しておく
+function loadMusic(){if(mLoad)return;mLoad=true;mDec.then(b=>{mBuf=b;mLoop=true;if(mWant)music(true);}).catch(makeMusic);}
 let mLoop=false;
 function makeMusic(){if(window.MUSIC)MUSIC.make().then(d=>{if(!actx)return;const b=actx.createBuffer(2,d.l.length,d.sr);b.getChannelData(0).set(d.l);b.getChannelData(1).set(d.r);mBuf=b;if(mWant)music(true);}).catch(()=>{});}
 function music(go){
   mWant=go;if(mSrc){try{mSrc.stop();}catch(e){}mSrc=null;}
-  if(!go||!mOn||!actx||!mBuf)return;const g=actx.createGain();g.gain.value=.55;g.connect(actx.destination);
+  if(!go||!mOn||sdkMute||!actx||!mBuf)return;const g=actx.createGain();g.gain.value=.55;g.connect(actx.destination);
   mSrc=actx.createBufferSource();mSrc.buffer=mBuf;mSrc.loop=true;mSrc.connect(g);if(mLoop){mSrc.loopStart=.15;mSrc.loopEnd=.15+32*16*60/132/4;mSrc.start(0,.15);}else mSrc.start();
 }
 function musicFast(){if(mSrc)mSrc.playbackRate.linearRampToValueAtTime?(mSrc.playbackRate.setValueAtTime(1,actx.currentTime),mSrc.playbackRate.linearRampToValueAtTime(1.09,actx.currentTime+.8)):0;}
@@ -533,8 +551,9 @@ function key(e,v){
   if(e.target&&e.target.tagName==='INPUT')return;
   if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')input.l=v;
   if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')input.r=v;
-  if(v&&(e.key==='Escape'||e.key==='p')){if($('pause').style.display==='flex')setPause(false);else setPause(true);}
-  if(e.key===' '&&v&&state==='play'){e.preventDefault();useItem(player);}
+  if(v&&(e.key==='p'||e.key==='P')){if($('pause').style.display==='flex')setPause(false);else setPause(true);}
+  if(v&&state==='play'){if(e.key===' '){e.preventDefault();if(!e.repeat)useItem(player);}if((e.key==='Shift'||e.key==='e'||e.key==='E')&&!e.repeat&&player.item2)useItem(player,true);}
+  if(e.key.startsWith('Arrow'))e.preventDefault();
 }
 addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));
 addEventListener('blur',steerOff);
@@ -552,15 +571,34 @@ function bump(id,c){const e=$(id);e.classList.remove('pop','full');void e.offset
 function reset(){
   planets.forEach(p=>{clearPlanet(p);p.boxList.forEach(b=>{b.cool=0;b.mesh.visible=true;});});
   karts.forEach((k,i)=>{
-    Object.assign(k,{joy:0,net:null,ai:net.on?!net.humans.includes(k.team):k!==player,skill:(net.on?net.humans.includes(k.team):k===player)?1:.86+.025*i,p:planets[0],speed:0,steer:0,spin:0,spinRot:0,turbo:0,wide:0,item:null,item2:null,dist:0,padCool:0,fly:null,retarget:0,stay:5+i*4});
+    Object.assign(k,{joy:0,net:null,ai:net.on?!net.humans.includes(k.team):k!==player,skill:(net.on?net.humans.includes(k.team):k===player)?1:(newbie&&!net.on?.76:.86)+.025*i,p:planets[0],speed:0,steer:0,spin:0,spinRot:0,turbo:0,wide:0,item:null,item2:null,dist:0,padCool:0,fly:null,retarget:0,stay:5+i*4});
     k.n.copy(STARTS[i]);k.f.set(0,0,i%2?-1:1);k.h=k.pitch=0;
     k.pos.copy(k.n);k.q.copy(basisQ(UP,k.f));paint(k.p,k.n,11,k.team);
   });
   bombs.concat(fx).forEach(b=>scene.remove(b.mesh));bombs.length=fx.length=0;
   setView();hole.visible=false;holeT=-1;marker.visible=false;timeLeft=GAME_TIME;lastSec=999;camQ.copy(player.q);camP.copy(player.pos);setItemUI();updateHud();
 }
-function startGame(){
-  initAudio();music(true);document.documentElement.style.setProperty('--ac',TEAMS[player.team].hex);$('mus').style.display='block';$('pau').style.display='flex';$('map').style.display='block';$('pause').style.display='none';state='countdown';reset();say(player,'start');karts.forEach(k=>scene.add(k.mesh));camera.clearViewOffset();$('recB').style.display=$('langB').style.display=$('rotB').style.display='none';$('title').style.display=$('result').style.display='none';$('hud').style.display='block';$('pad').style.display='flex';
+/* ---------- 初めての試合のガイド（1つできたら次へ） ---------- */
+const touchy=matchMedia('(pointer:coarse)').matches;let tut=-1,tutT=0,tutS=0,newbie=false;
+const TUT=[
+  {ic:'◀ ▶',t:()=>touchy?T('左の画面をすべらせて曲がる','Slide your left thumb to steer'):T('← → か A D で曲がる','Steer with ← → or A D'),ok:()=>tutS>.9},
+  {ic:'🎨',t:()=>T('走った所が自分の色。広く塗ろう！','You paint where you drive. Cover the ground!'),ok:()=>tutT>4.5},
+  {go:()=>{let b=null,m=1e9;player.p.boxList.forEach(x=>{const d=dist(player.p,x.n,player.n);if(x.cool<=0&&d<m){m=d;b=x;}});return b&&b.n;},t:()=>T('宝箱を取ろう','Grab a crate'),ok:()=>player.item},
+  {ic:'💥',t:()=>touchy?T('右下の丸をタップして使う','Tap the round button to use it'):T('スペースキーで使う','Press SPACE to use it'),ok:()=>used},
+  {go:()=>{let b=null,m=1e9;player.p.pads.forEach(x=>{const d=dist(player.p,x.n,player.n);if(d<m){m=d;b=x;}});return b&&b.n;},t:()=>T('光の柱で別の星へ飛ぼう','Drive into a light beam to fly to a new planet'),ok:()=>player.fly},
+  {ic:'★',t:()=>T('いちばん広く塗った星の★がもらえる。多い人の勝ち！','Own a planet to earn its ★. Most ★ wins!'),ok:()=>tutT>6}];
+function setTut(i){tut=i;tutT=tutS=0;const on=i>=0&&i<TUT.length;if(!on)tut=-1;$('tut').style.display=on?'flex':'none';$('zone').parentNode.classList.toggle('teach',i===0);if(on){$('tutX').textContent=TUT[i].t();$('tutI').textContent=TUT[i].ic||'▲';$('tutI').style.transform='';}}
+function updateTut(dt){
+  if(tut<0)return;if(state!=='play'){if(state!=='countdown'&&state!=='pause')setTut(-1);return;}
+  tutT+=dt;if(input.l||input.r)tutS+=dt;const q=TUT[tut];
+  if(q.go&&!player.fly){const n=q.go();if(n){const e=toward(player.p,player.n,n);$('tutI').style.transform='rotate('+Math.atan2(e.dot(rightOf(player.f)),e.dot(player.f))+'rad)';$('tutX').textContent=q.t()+'  '+Math.round(e.length())+'m';}}
+  if(q.ok()){beep(980,.1,'triangle',.1);setTut(tut+1);}else if(tutT>22)setTut(tut+1);
+}
+$('tutC').addEventListener('click',()=>setTut(-1));
+// 音は、最初に触ったときに鳴り始める（ブラウザの決まり）
+['pointerdown','touchend','keydown'].forEach(n=>addEventListener(n,()=>{const go=state==='play'||state==='countdown';if(!actx||(go&&!mSrc)||actx.state==='suspended'&&state!=='pause'){initAudio();if(go&&!mSrc)music(true);}},{passive:true}));
+function startGame(auto){
+  const first=newbie&&!net.on;if(auto!==true)initAudio();music(true);setTut(first?0:-1);document.documentElement.style.setProperty('--ac',TEAMS[player.team].hex);$('mus').style.display='block';$('pau').style.display='flex';$('map').style.display='block';$('pause').style.display='none';state='countdown';reset();say(player,'start');karts.forEach(k=>scene.add(k.mesh));camera.clearViewOffset();$('recB').style.display=$('langB').style.display=$('rotB').style.display='none';$('title').style.display=$('result').style.display='none';$('hud').style.display='block';$('pad').style.display='flex';
   state='countdown';cd=3.2;cdShown=9;cdT=performance.now();
 }
 function setPause(v){ // ひとりのときだけ時間が止まる。オンラインは相手がいるので止まらない
@@ -572,7 +610,7 @@ function setPause(v){ // ひとりのときだけ時間が止まる。オンラ�
 function quit(){setPause(false);netClose();$('msg').textContent='';$('hud').style.display=$('pad').style.display='none';$('title').style.display='flex';pick(player.team,true);}
 $('pau').addEventListener('click',()=>setPause(true));$('pGo').addEventListener('click',()=>setPause(false));$('pRe').addEventListener('click',()=>{setPause(false);startGame();});$('pQuit').addEventListener('click',quit);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!net.on)setPause(true);if(actx)actx.suspend();}else if(actx&&state!=='pause')actx.resume();});
-$('start').addEventListener('click',startGame);$('again').addEventListener('click',()=>{if(net.on)netAgain();else startGame();});
+$('start').addEventListener('click',()=>startGame());$('again').addEventListener('click',()=>{if(net.on)netAgain();else startGame();});
 function useItem(k,second){
   if(state!=='play'||!k.item||k.spin>0)return;
   const it=second?k.item2:k.item;if(!second)k.item=k.item2;k.item2=null;if(k===player)used=true;
@@ -675,6 +713,7 @@ function drawRecs(){
   $('recT').innerHTML=recs.length?'<table><tr><th>'+T('順位','#')+'</th><th>'+T('ライダー','Rider')+'</th><th>★</th><th>'+T('占領','Area')+'</th><th>'+T('試合','Result')+'</th><th>'+T('日付','Date')+'</th></tr>'+recs.map((x,i)=>{const d=new Date(x.at);return'<tr'+(x===recNew?' class="new"':'')+'><td>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</td><td><img alt="" src="'+icons[x.team]+'">'+TEAMS[x.team].name+'</td><td>'+(+x.pts)+'</td><td>'+(+x.area).toFixed(1)+'%</td><td>'+ord(+x.rank)+(x.on?' 🌐':'')+'</td><td>'+(d.getMonth()+1)+'/'+d.getDate()+'</td></tr>';}).join('')+'</table>':'<p>'+T('まだ記録がありません。1試合遊ぶと、ここに載ります。','No records yet. Finish a match to get on the board.')+'</p>';
 }
 function finish(){
+  if(newbie){newbie=false;try{localStorage.setItem('po-seen','1');}catch(e){}}
   const online=net.on;  state='end';$('pause').style.display=$('pau').style.display='none';hideWp();$('msg').textContent=T('そこまで！','TIME!');beep(440,0.6);
   setTimeout(()=>{
     $('msg').textContent='';$('pad').style.display='none';const st=standing(),r=st.findIndex(s=>s.t===player.team);
@@ -686,7 +725,7 @@ function finish(){
 
 /* ---------- カメラとループ ---------- */
 const camQ=new THREE.Quaternion(),camP=V(0,0,0);let zoom=0;
-function resize(){layout();renderer.setSize(SW,SH,false);camera.aspect=SW/SH;$('recB').style.display=$('langB').style.display=state==='title'&&$('mainBt').style.display!=='none'?'block':'none';$('rotB').style.display=state==='title'&&(rot||innerHeight>innerWidth)&&Math.min(innerWidth,innerHeight)<700?'block':'none';camera.updateProjectionMatrix();if(stageOn())offset();}
+function resize(){layout();renderer.setPixelRatio(pr*UI);renderer.setSize(SW,SH,false);camera.aspect=SW/SH;$('recB').style.display=$('langB').style.display=state==='title'&&$('mainBt').style.display!=='none'?'block':'none';$('rotB').style.display=state==='title'&&(rot||innerHeight>innerWidth)&&Math.min(innerWidth,innerHeight)<700?'block':'none';camera.updateProjectionMatrix();if(stageOn())offset();}
 addEventListener('resize',resize);
 function updateCamera(dt,t){
   {
@@ -784,7 +823,7 @@ const omsg=t=>{$('onMsg').textContent=t||'';};
 function netClose(){net.on=false;net.hold=null;const w=net.ws;net.ws=null;if(w){w.onclose=null;w.close();}view('main');omsg('');}
 function connect(first){
   if(net.ws&&net.ws.readyState===1){netTx(first);return;}
-  omsg(T('接続しています…','Connecting…'));let ws;try{const u=new URL('ws',location.href);u.protocol=u.protocol==='http:'?'ws:':'wss:';u.hash='';ws=new WebSocket(u.href);}catch(e){omsg(NOSV());return;}
+  omsg(T('接続しています…','Connecting…'));let ws;try{const u=new URL(window.PO_WS||'ws',location.href);u.protocol=u.protocol==='http:'?'ws:':'wss:';u.hash='';ws=new WebSocket(u.href);}catch(e){omsg(NOSV());return;}
   net.ws=ws;let open=false;const lim=setTimeout(()=>{if(!open)ws.close();},8000);
   ws.onopen=()=>{open=true;clearTimeout(lim);omsg('');};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}if(m.t==='hi'){net.id=m.id;netTx(first);}else netRx(m);};
@@ -793,7 +832,8 @@ function connect(first){
     if(state==='title'){view('menu');omsg(open?T('接続が切れました。もう一度お試しください','Connection lost. Please try again'):NOSV());}};
 }
 const NOSV=()=>T('オンライン用サーバーにつながりません。通信状況を確認してください',"Can't reach the online server. Please check your connection");
-const ERRS={none:['その番号の部屋が見つかりません','No room with that code'],busy:['試合中です。終わるまで待ってください','A match is in progress. Please wait'],full:['満員です','That room is full']};
+const REV=1; // 景色・塗りの計算を変えたら上げる。版が違う端末どうしは同じ部屋に入れない
+const ERRS={ver:['ゲームの版が違います。両方とも開き直してください','Different game versions. Please reload both'],none:['その番号の部屋が見つかりません','No room with that code'],busy:['試合中です。終わるまで待ってください','A match is in progress. Please wait'],full:['満員です','That room is full']};
 function netRx(m){
   if(m.t==='err'){omsg(ERRS[m.c]?T(...ERRS[m.c]):m.m);return;}
   if(m.t==='room'){
@@ -825,12 +865,12 @@ function netRx(m){
 }
 function netAgain(){ // だれかと対戦→次の相手を探す／部屋→同じ部屋へもどる
   const pub=net.room&&net.room.pub,h=net.hold;net.on=false;net.hold=null;$('result').style.display='none';$('title').style.display='flex';$('hud').style.display='none';pick(player.team,true);
-  if(pub)connect({t:'quick',team:player.team});else if(h)netRx(h);else view('menu');
+  if(pub)connect({t:'quick',rev:REV,team:player.team});else if(h)netRx(h);else view('menu');
 }
 $('onB').addEventListener('click',()=>{initAudio();view('menu');omsg('');});
-$('oQuick').addEventListener('click',()=>connect({t:'quick',team:player.team}));
-$('oMake').addEventListener('click',()=>connect({t:'create',team:player.team}));
-$('oJoin').addEventListener('click',()=>{const c=$('oCode').value.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim();if(!/^\d{4}$/.test(c)){omsg(T('4ケタの番号を入れてください','Enter the 4-digit code'));return;}connect({t:'join',code:c,team:player.team});});
+$('oQuick').addEventListener('click',()=>connect({t:'quick',rev:REV,team:player.team}));
+$('oMake').addEventListener('click',()=>connect({t:'create',rev:REV,team:player.team}));
+$('oJoin').addEventListener('click',()=>{const c=$('oCode').value.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim();if(!/^\d{4}$/.test(c)){omsg(T('4ケタの番号を入れてください','Enter the 4-digit code'));return;}connect({t:'join',rev:REV,code:c,team:player.team});});
 $('oStart').addEventListener('click',()=>netTx({t:'start'}));
 $('oBack').addEventListener('click',()=>{if($('onRoom').style.display==='block'){netTx({t:'leave'});net.moved=0;view('menu');omsg('');}else netClose();});
 function setLang(l,save){
@@ -845,7 +885,7 @@ $('langB').addEventListener('click',()=>setLang(LANG==='en'?'ja':'en',true));
 $('rotB').addEventListener('click',()=>{wantLand=!wantLand;resize();});
 let last=performance.now(),fc=0,slow=0,pr=renderer.getPixelRatio();
 function frame(now){
-  requestAnimationFrame(frame);fc++;
+  requestAnimationFrame(frame);fc++;sdkTick();
   const dt=Math.max(0.001,Math.min(0.05,(now-last)/1000)),t=now/1000;last=now;
   if(bubT>0){bubT-=dt;if(bubT<=0)$('bub').style.opacity=0;}
   if(stageOn()){drawStage(dt,t);return;}
@@ -884,10 +924,20 @@ function frame(now){
   });
   if(state==='play'||state==='countdown'){hudT-=dt;if(hudT<=0){hudT=0.2;updateHud();}}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
-  slow=slow*.97+dt*.03;if(fc%90===0&&slow>.027&&pr>1){pr=Math.max(1,pr-.25);renderer.setPixelRatio(pr);resize();} // 重い端末では解像度を自動で下げる
-  updateCamera(dt,t);updateSky();updateWarp();if(fc%6===0)drawMap();renderer.render(scene,camera);
+  slow=slow*.97+dt*.03;if(fc%90===0&&slow>.027&&pr>.6){pr=Math.max(.6,pr-.25);resize();} // 重い端末では解像度を自動で下げる
+  updateCamera(dt,t);updateSky();updateAir(dt);updateWarp();updateTut(dt);if(fc%6===0)drawMap();renderer.render(scene,camera);
 }
+let sdk=null,sdkOn=false,sdkMute=false;
+function sdkTick(){const on=state==='play'||state==='countdown';if(!sdk||on===sdkOn)return;sdkOn=on;try{on?sdk.game.gameplayStart():sdk.game.gameplayStop();}catch(e){}}
+(async()=>{const C=window.CrazyGames&&window.CrazyGames.SDK;if(!C)return;try{
+  await C.init();if(C.environment==='disabled')return;sdk=C;
+  const mute=s=>{sdkMute=!!(s&&s.muteAudio);music(mWant);};mute(C.game.settings);if(C.game.addSettingsChangeListener)C.game.addSettingsChangeListener(mute);
+  const l=C.user&&C.user.systemInfo&&C.user.systemInfo.locale;let saved=null;try{saved=localStorage.getItem('po-lang');}catch(e){}if(l&&!saved)setLang(/^ja/i.test(l)?'ja':'en');
+}catch(e){}})();
 reset();setLang(LANG);resize();pick(1,true);requestAnimationFrame(frame);
+try{newbie=!localStorage.getItem('po-seen')&&!recs.length;}catch(e){}
+if(/[?&]menu\b/.test(location.search))newbie=false;
+if(newbie)startGame(true); // 初めての人は、説明やメニューより先に走り出す
 // タイトルの間に、3つの星を小さく1回ずつ描いて描画の準備を済ませる（試合の出だしと初めてのジャンプ先でカクつかないように）
 (function warm(i){setTimeout(()=>{
   if(i>=planets.length||state!=='title')return;const rt=new THREE.WebGLRenderTarget(64,64),c=new THREE.PerspectiveCamera(100,1,.5,1700),p=planets[i],vis=planets.map(q=>[q.grp.visible,q.globe.visible]);
