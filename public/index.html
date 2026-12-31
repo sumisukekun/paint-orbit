@@ -887,6 +887,12 @@ function frame(now){
   updateCamera(dt,t);updateSky();updateWarp();if(fc%6===0)drawMap();renderer.render(scene,camera);
 }
 reset();setLang(LANG);resize();pick(1,true);requestAnimationFrame(frame);
+// タイトルの間に、3つの星を小さく1回ずつ描いて描画の準備を済ませる（試合の出だしと初めてのジャンプ先でカクつかないように）
+(function warm(i){setTimeout(()=>{
+  if(i>=planets.length||state!=='title')return;const rt=new THREE.WebGLRenderTarget(64,64),c=new THREE.PerspectiveCamera(100,1,.5,1700),p=planets[i],vis=planets.map(q=>[q.grp.visible,q.globe.visible]);
+  c.position.set(p.W/2,90,-p.W*.1);c.lookAt(p.W/2,0,p.W/2);planets.forEach(q=>{q.grp.visible=q===p;q.globe.visible=q!==p;});
+  try{renderer.setRenderTarget(rt);renderer.render(scene,c);}finally{renderer.setRenderTarget(null);planets.forEach((q,j)=>{q.grp.visible=vis[j][0];q.globe.visible=vis[j][1];});rt.dispose();}
+  warm(i+1);},i?250:700);})(0);
 window.__pk={net,input,get music(){return{buf:!!mBuf,on:!!mSrc,ctx:actx&&actx.state,rate:mSrc&&mSrc.playbackRate.value};},updateHud,rawPaint,renderer,set yaw(v){yaw=v;},hold(v){drag=v?0:null;},startHole,dist,get viewP(){return viewP;},camera,get holeP(){return holeP;},get player(){return player;},say:k=>say(k,'item'),karts,planets,launch,AREA,get state(){return state;},get time(){return timeLeft;},set time(v){timeLeft=v;}};
 })();
 </script>
