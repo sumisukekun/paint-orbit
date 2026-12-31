@@ -9,12 +9,13 @@ const { Sim, PLANETS } = require('./sim');
 const PORT = +process.env.PORT || 3400, HOST = process.env.HOST || '127.0.0.1';
 const GAME = +process.env.GAME_TIME || 120, WAIT = +process.env.QUICK_WAIT || 15, HOLE_AT = +process.env.HOLE_AT || 38;
 const MAX_CONN = 400, PUB = path.join(__dirname, '..', 'public');
+let VER = ''; try { VER = require('child_process').execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: path.join(__dirname, '..') }).toString().trim(); } catch (e) { /* git がない環境 */ }
 const FILES = { '/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/art.js': ['art.js', 'text/javascript; charset=utf-8'], '/music.mp3': ['music.mp3', 'audio/mpeg'], '/music.js': ['music.js', 'text/javascript; charset=utf-8'] };
 
 const rooms = new Map(); let nextId = 1;
 const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
-  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ ok: true, game: 'paint-orbit', rooms: rooms.size, players: wss.clients.size })); }
+  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ ok: true, game: 'paint-orbit', v: VER, rooms: rooms.size, players: wss.clients.size })); }
   const f = FILES[u]; if (!f) { res.writeHead(404); return res.end('not found'); }
   fs.readFile(path.join(PUB, f[0]), (e, b) => { if (e) { res.writeHead(500); return res.end(); } res.writeHead(200, { 'content-type': f[1], 'cache-control': f[0].endsWith('.mp3') ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff' }); res.end(b); });
 });
