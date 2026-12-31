@@ -101,7 +101,7 @@ button{font-family:inherit}
       <li data-en="Keep driving straight and you circle the planet back to where you began">まっすぐ走り続けると、星を1周して元の場所に戻る</li>
       <li data-en="Your trail paints the ground. Cover the most to own a planet">通った所が自分の色に。星をいちばん広く塗れば占領</li>
       <li data-en="Warp … Follow the on-screen arrows into a light beam to fly to another planet">ワープ … 画面の矢印「▲星の名前」の光の柱へ入ると別の星へ</li>
-      <li data-en="Map … The whole planet you are on. ◆ = warp, white dots = crates">右上の地図 … 今いる星の全体図。◆がワープ、白い点が宝箱</li>
+      <li data-en="Map … The whole planet you are on. ◆ = warp (same color as the planet frame above), white dots = crates">右上の地図 … 今いる星の全体図。◆がワープ（色は上の星の枠と同じ）、白い点が宝箱</li>
       <li data-en="Crates … Up to 2 items go into the round slots. Tap a slot to use">宝箱 … アイテムは2つまで。右下の丸い枠に入り、タップで使う</li>
       <li data-en="Near the end, the VOID wipes the paint off one planet">終盤、VOIDが現れて星を1つ消灯させる</li>
       <li data-en="After 120 seconds, the rider with the most ★ wins">120秒後、占領した星の★が多いライダーの勝ち</li>
@@ -170,9 +170,9 @@ body{background:#05060d}
 </style>
 <style>
 #chips{align-items:flex-start}
-.chip{opacity:.86}.chip.here{flex:2;opacity:1;background:rgba(8,10,20,.94);box-shadow:0 0 0 2px #fff,0 0 16px rgba(255,255,255,.45)}
+.chip{border:3px solid var(--p)}.chip.here{flex:2;background:rgba(8,10,20,.94);box-shadow:0 0 14px var(--p)}.chip .n span:first-child::before{content:"◆";color:var(--p);margin-right:2px}.chip .n span:last-child{text-shadow:0 0 3px #000}
 .chip .n{font-size:11px;align-items:center;gap:4px}.chip.here .n{font-size:13px}
-.chip.here .n span:first-child::before{content:"いまここ";background:#fff;color:#07080f;font-size:10px;padding:1px 5px;margin-right:5px}
+.chip.here .n span:first-child::before{content:"いまここ";background:var(--p);color:#07080f;font-size:10px;padding:1px 5px;margin-right:5px}
 .chip .s{height:8px}.chip.here .s{height:10px}
 .chip .o{display:flex;align-items:baseline;gap:4px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0;overflow:visible}
 .chip .o em{font-style:normal}.chip .o em::before{content:"";display:inline-block;width:6px;height:9px;margin-right:2px;background:currentColor}
@@ -358,7 +358,8 @@ function pushAway(k,o,m){ // 点oから最低mメートル離す
 
 const STARTS=[[.46,.3],[.54,.62],[.94,.3],[.02,.7]].map(a=>V(a[0]*planets[0].W,0,a[1]*planets[0].W));
 /* ---------- ジャンプ台・岩・箱 ---------- */
-const padCol=[0xc08bff,0xff8a4a,0x8fe9ff],PADP=[[.2,.46],[.7,.86]];
+// 星の色：上の枠・ワープの柱・案内・地図の◆で共通。ライダーの4色（桃・青・黄・緑）と見まちがえない色にする
+const padCol=[0xb478ff,0xff4a2e,0xf2f7ff],padHex=i=>'#'+padCol[i].toString(16).padStart(6,'0'),PADP=[[.2,.46],[.7,.86]];
 planets.forEach(p=>planets.filter(q=>q!==p).forEach((q,qi)=>{
   const d=V(PADP[qi][0]*p.W,0,PADP[qi][1]*p.W),g=new THREE.Group(),b=A.B();
   for(let i=0;i<10;i++){const a=i*.6283;b.a(new THREE.BoxGeometry(1.5,.5,.9),i%2?0x15161d:0xffb400,[Math.sin(a)*3,.12,Math.cos(a)*3],[0,a,0]);}
@@ -647,12 +648,12 @@ function leader(p){let b=0,m=0;for(let t=1;t<=4;t++)if(p.counts[t]>m){m=p.counts
 function standing(){
   return [1,2,3,4].map(t=>({t,pts:planets.reduce((s,p)=>s+(leader(p)===t?p.pts:0),0),area:planets.reduce((s,p)=>s+p.counts[t]*p.W*p.W,0)})).sort((a,b)=>b.pts-a.pts||b.area-a.area);
 }
-$('chips').innerHTML=planets.map((p,i)=>'<div class="chip" id="ch'+i+'"><div class="n"><span>'+p.name+'</span><span>'+'★'.repeat(p.pts)+'</span></div><div class="s">'+[1,2,3,4].map(t=>'<i style="background:'+TEAMS[t].hex+'"></i>').join('')+'</div><div class="o"></div></div>').join('');
+$('chips').innerHTML=planets.map((p,i)=>'<div class="chip" id="ch'+i+'" style="--p:'+padHex(i)+'"><div class="n"><span>'+p.name+'</span><span>'+'★'.repeat(p.pts)+'</span></div><div class="s">'+[1,2,3,4].map(t=>'<i style="background:'+TEAMS[t].hex+'"></i>').join('')+'</div><div class="o"></div></div>').join('');
 function updateHud(){
   planets.forEach((p,i)=>{
     const el=$('ch'+i),l=leader(p),bars=el.querySelectorAll('.s i'),me=player.team;
     bars.forEach((b,q)=>{b.style.width=p.counts[q+1]/AREA*100+'%';});
-    el.style.borderColor=l?TEAMS[l].hex:'#56608c';el.classList.toggle('here',player.p===p);
+    el.querySelector('.n span:last-child').style.color=l?TEAMS[l].hex:'#7f88ad';el.classList.toggle('here',player.p===p);
     const pc=t=>Math.round(p.counts[t]/AREA*100)+'%',here=player.p===p,em=t=>'<em style="color:'+TEAMS[t].hex+'">'+pc(t)+'</em>';
     const o='<span class="my" style="color:'+TEAMS[me].hex+'"><small>'+T('自分','You')+'</small>'+pc(me)+'</span>'+(here?[1,2,3,4].filter(t=>t!==me).map(em).join(''):l&&l!==me?em(l):'');
     if(el.dataset.o!==o){el.dataset.o=o;el.querySelector('.o').innerHTML=o;}
@@ -706,7 +707,7 @@ function hideWp(){wps.forEach(w=>{w.style.display='none';});}
 function updateWarp(){
   const k=player;if(k.fly||(state!=='play'&&state!=='countdown')){hideWp();return;}
   const land=SW>SH,side=[0,0],rt=rightOf(k.f);camera.updateMatrixWorld();
-  k.p.pads.forEach((a,i)=>{const w=wps[i],D=dist(k.p,a.n,k.n),e=toward(k.p,k.n,a.n),hex='#'+padCol[a.to.idx].toString(16).padStart(6,'0'),b=Math.atan2(e.dot(rt),e.dot(k.f));
+  k.p.pads.forEach((a,i)=>{const w=wps[i],D=dist(k.p,a.n,k.n),e=toward(k.p,k.n,a.n),hex=padHex(a.to.idx),b=Math.atan2(e.dot(rt),e.dot(k.f));
     if(w.dataset.to!==String(a.to.idx)){w.dataset.to=a.to.idx;w.style.borderColor=hex;w.children[0].style.color=hex;w.children[1].textContent=T(a.to.name+'へ',a.to.name);}
     w.children[2].textContent=Math.max(0,Math.round(D-6))+'m';
     const s3=surf(k.p,a.n,20);s3.y+=bendY(s3.x,s3.z);const q=s3.project(camera),vis=q.z<1&&Math.abs(q.x)<.8&&q.y>-.5&&q.y<.55&&Math.abs(b)<1.2;let x,y;
@@ -722,7 +723,7 @@ function drawMap(){
   mg.putImageData(mImg,0,0);g.clearRect(0,0,216,216);g.drawImage(mc,O,O,S,S);g.lineWidth=5;g.strokeStyle='#fff';g.strokeRect(O,O,S,S);
   const at=n=>[O+S*(1-mod(n.x,p.W)/p.W),O+S*(1-mod(n.z,p.W)/p.W)],dot=(n,z,c,sq)=>{const[x,y]=at(n);g.fillStyle=c;g.strokeStyle='#07080f';g.lineWidth=4;g.beginPath();if(sq){g.moveTo(x,y-z);g.lineTo(x+z,y);g.lineTo(x,y+z);g.lineTo(x-z,y);g.closePath();}else g.arc(x,y,z,0,7);g.stroke();g.fill();};
   p.boxList.forEach(b=>{if(b.cool<=0)dot(b.n,4,'#fff');});
-  p.pads.forEach(a=>{dot(a.n,15,'#07080f',1);dot(a.n,11,'#'+padCol[a.to.idx].toString(16).padStart(6,'0'),1);});
+  p.pads.forEach(a=>{dot(a.n,15,'#07080f',1);dot(a.n,11,padHex(a.to.idx),1);});
   karts.forEach(o=>{if(o!==k&&!o.fly&&o.p===p)dot(o.n,8,TEAMS[o.team].hex);});
   const[x,y]=at(k.n);g.save();g.translate(x,y);g.rotate(Math.atan2(-k.f.x,k.f.z));g.fillStyle='#fff';g.strokeStyle='#07080f';g.lineWidth=5;g.beginPath();g.moveTo(0,-17);g.lineTo(13,12);g.lineTo(0,6);g.lineTo(-13,12);g.closePath();g.stroke();g.fill();g.restore();
 }
