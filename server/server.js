@@ -39,6 +39,7 @@ function makeRoom(pub, rev) {
   let code; do { code = String(1000 + Math.floor(Math.random() * 9000)); } while (rooms.has(code));
   const r = { code, pub, rev, players: [], state: 'lobby', startAt: 0, timers: [] }; rooms.set(code, r); return r;
 }
+const skin = v => Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && n >= 0 && n < 100) ? v : [0, 0]; // 見た目の番号 [車体, 走った跡]
 function enter(c, r, team) {
   leave(c); const used = r.players.map(p => p.team);
   c.team = used.includes(team) ? [1, 2, 3, 4].find(t => !used.includes(t)) : team; // 同じキャラは1人まで
@@ -53,7 +54,7 @@ function leave(c) {
 function start(r) {
   if (r.state !== 'lobby' || !r.players.length) return;
   r.state = 'play'; r.startAt = 0; r.sim = new Sim(); r.hole = Math.floor(Math.random() * 3);
-  cast(r, { t: 'go', o: owners(r), humans: r.players.map(p => p.team), time: GAME, holeAt: HOLE_AT });
+  cast(r, { t: 'go', o: owners(r), humans: r.players.map(p => p.team), sk: Object.fromEntries(r.players.map(p => [p.team, p.sk])), time: GAME, holeAt: HOLE_AT });
   const at = (s, f) => r.timers.push(setTimeout(() => { if (rooms.get(r.code) === r && r.sim) f(); }, s * 1000)), T0 = 3;
   r.t0 = Date.now() + T0 * 1000;
   for (let s = 5; s < GAME; s += 5) at(T0 + s, () => cast(r, { t: 'c', left: (r.t0 + GAME * 1000 - Date.now()) / 1000 }));
@@ -86,7 +87,7 @@ wss.on('connection', c => {
   c.on('message', d => {
     if (++c.msgs > 60) return; let m; try { m = JSON.parse(d); } catch (e) { return; } if (!m || typeof m !== 'object') return;
     const team = [1, 2, 3, 4].includes(m.team) ? m.team : 1, rev = Number.isInteger(m.rev) ? m.rev : 0; // rev：ゲームの版。違う版どうしは景色や箱の位置が合わない
-    if (m.t === 'm') return game(c, m);
+    if (m.t === 'm') return game(c, m); if (m.t === 'quick' || m.t === 'create' || m.t === 'join') c.sk = skin(m.sk);
     if (m.t === 'quick') return enter(c, [...rooms.values()].find(r => r.pub && r.rev === rev && r.state === 'lobby' && r.players.length < 4 && r !== c.room) || makeRoom(true, rev), team);
     if (m.t === 'create') return enter(c, makeRoom(false, rev), team);
     if (m.t === 'join') { const r = rooms.get(String(m.code)); if (++c.tries > 20) return c.close();

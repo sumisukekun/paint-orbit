@@ -165,16 +165,38 @@ const RIDE={
 const shadowMat=new T.MeshBasicMaterial({color:0x000004,transparent:true,opacity:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
 const glowTex=(function(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.4,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c);})();
 const glowMat=(c,o)=>new T.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});
+/* 車体のペイント（見た目だけ。強さは変わらない） */
+const PT={value:0},PAINTS=[null,
+ 'float k=mod(floor(q.x*7.)+floor(q.y*7.)+floor(q.z*7.),2.);c=mix(vec3(.05,.055,.07),vec3(.2,.22,.27),k);',
+ 'float k=step(.62,fract((q.z+q.y*.9+abs(q.x)*.5)*.55));c=mix(vec3(.95,.96,1.),team,k);',
+ 'float k=sin(q.x*2.3+sin(q.z*1.9)*1.6)+sin(q.z*2.7+q.y*3.1+sin(q.x*2.)*1.3);c=k>.75?vec3(.93,.95,1.):k>-.1?vec3(.48,.52,.6):k>-.95?vec3(.22,.25,.32):vec3(.07,.08,.11);',
+ 'float k=q.z*.42+.35+sin(q.x*6.+q.y*3.)*.16+sin(q.y*9.-q.z*2.)*.14;c=k>.95?vec3(1.,.95,.35):k>.55?vec3(1.,.6,.08):k>.2?vec3(.95,.18,.06):vec3(.08,.05,.07);e=step(.55,k)*.35;',
+ 'vec3 g=abs(fract(q*1.15+vec3(.13,.37,.21))-.5);float h=step(.3,fract(sin(dot(floor(q*1.15),vec3(12.9,78.2,37.7)))*437.5)),l=max(step(g.y,.045)*h,step(g.z,.045));l*=.45+.55*step(.4,fract(q.z*.35-t*.9));c=mix(vec3(.02,.06,.1),vec3(.1,1.,.85),l);e=l;',
+ 'float k=vn.y*.5+.5+sin(q.z*1.6)*.07;c=k>.8?vec3(1.):k>.52?vec3(.62,.74,.92):k>.44?vec3(.13,.16,.24):k>.28?vec3(.5,.54,.66):vec3(.82,.86,.95);e=.45;',
+ 'float k=sin(q.x*1.7+t*.3)+sin(q.z*1.3+q.y*2.-t*.2);c=mix(vec3(.1,.03,.28),vec3(.62,.1,.75),smoothstep(-.9,1.3,k));c=mix(c,vec3(.1,.5,.95),smoothstep(.6,1.9,-k));vec3 i=floor(q*6.5);float h=fract(sin(dot(i,vec3(12.9,78.2,37.7)))*437.5),d=length(fract(q*6.5)-.5);float s=step(.9,h)*step(d,.33)*(.55+.45*sin(t*4.+h*90.));c+=s;e=.4+s*.6;',
+ 'float k=vn.y*.5+.5+sin(q.z*1.6)*.07;c=k>.82?vec3(1.,.97,.7):k>.52?vec3(1.,.77,.2):k>.44?vec3(.42,.22,.04):k>.28?vec3(.85,.55,.1):vec3(1.,.85,.4);e=.45;',
+ 'float k=q.z*.13+q.y*.22+vn.x*.28+vn.y*.3+t*.16;c=.58+.42*cos(6.2832*(k+vec3(0.,.33,.67)));c+=step(.93,fract((q.z+q.y+q.x)*.6-t*.5))*.45;e=.5;'];
+const pMats={};
+function paintMat(i,team){
+  const key=i+'_'+team;if(pMats[key])return pMats[key];
+  const m=toon(),base=m.onBeforeCompile,C=new T.Color(team);
+  m.onBeforeCompile=s=>{base(s);s.uniforms.uPT=PT;s.uniforms.uTeam={value:C};
+    s.vertexShader='varying vec3 vQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');
+    s.fragmentShader='varying vec3 vQ;uniform float uPT;uniform vec3 uTeam;vec3 pC;float pE;\n'+s.fragmentShader
+      .replace('#include <color_fragment>','{vec3 q=vQ,c=vec3(1.),vn=normalize(vNormal),team=uTeam;float t=uPT,e=0.;'+PAINTS[i]+'float lm=dot(vColor,vec3(.3,.6,.1));pC=c*mix(.62,1.,smoothstep(.0,.25,lm));pE=e;diffuseColor.rgb=pC;}')
+      .replace('#include <dithering_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,pC,pE);\n#include <dithering_fragment>');};
+  m.customProgramCacheKey=()=>'paint'+i;return pMats[key]=m;
+}
 function makeRacer(id){
   const C=CHARS[id].c,g=new T.Group(),car=new T.Group(),c=rider(id),r=RIDE[id](C),wheels=[],bodyG=new T.Group();
-  bodyG.add(r.b.mesh(),r.g.mesh(0,FLAT));c.ch.position.set(r.seat[0],r.seat[1],r.seat[2]);c.ch.scale.setScalar(c.s*1.1);car.add(bodyG,c.ch);g.add(car);
+  const bm=r.b.mesh();bodyG.add(bm,r.g.mesh(0,FLAT));c.ch.position.set(r.seat[0],r.seat[1],r.seat[2]);c.ch.scale.setScalar(c.s*1.1);car.add(bodyG,c.ch);g.add(car);
   r.w.forEach(p=>{const h=new T.Group(),w=wheel(p[2],p[3],C,p[2]>.9?16:12);h.add(w);h.position.set(p[0],p[2],p[1]);g.add(h);wheels.push([h,w,p[4],p[2]]);});
   const fl=B();(id===2?[-.72,.72]:id===3?[-.52,.52]:[-.4,.4]).forEach(x=>fl.a(cone(.32,2.6,10),C,[x,0,-1.3],[-1.57,0,0]).a(cone(.18,1.7,8),0xffffff,[x,0,-.85],[-1.57,0,0]));
   const flm=fl.mesh(0,FLAT);flm.position.set(0,id===3?.68:.9,-2.4);car.add(flm);
   const sh=new T.Mesh(new T.CircleGeometry(2,24).rotateX(-1.57),shadowMat);sh.scale.z=1.45;sh.position.y=.1;
   const ug=new T.Mesh(new T.PlaneGeometry(8,10).rotateX(-1.57),glowMat(C,.5));ug.position.y=.14;g.add(sh,ug);
   let w=0,wv=0,x=0,xv=0,up=0,rot=0;
-  return {id,g,portrait(v){bodyG.visible=!v;wheels.forEach(q=>q[0].visible=!v);sh.visible=ug.visible=!v;},update(s,dt,t){
+  return {id,g,paint(i){bm.children[0].material=PAINTS[i]?paintMat(i,C):TOON;},portrait(v){bodyG.visible=!v;wheels.forEach(q=>q[0].visible=!v);sh.visible=ug.visible=!v;},update(s,dt,t){PT.value=t%1000;
     const sp=Math.min(1,s.speed/24),tw=-s.steer*.35,tx=-sp*.35+Math.sin(t*11+id)*.06*sp,n=Math.min(3,Math.ceil(dt/.017)),h=dt/n;
     for(let i=0;i<n;i++){wv+=((tw-w)*120-wv*8)*h;w+=wv*h;xv+=((tx-x)*120-xv*8)*h;x+=xv*h;}
     c.wob.forEach(o=>{o[0].rotation.z=w*o[1];o[0].rotation.x=-x*o[1]*1.2;});
