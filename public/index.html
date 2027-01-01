@@ -527,7 +527,10 @@ function explode(b){
 let actx=null,bubT=0;
 function voice(id){for(let i=0;i<4;i++)setTimeout(()=>beep(CH[id].pitch*(i%2?1.5:1),.07,'sawtooth',.05),i*60);}
 function say(k,key){$('bubI').src=icons[k.team];$('bubT').textContent=ct(k.team).say[key];$('bub').style.opacity=1;bubT=1.9;voice(k.team);if(key!=='hit'&&key!=='lost')k.joy=1.3;}
-function initAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();if(navigator.audioSession)navigator.audioSession.type='playback';loadMusic();}catch(e){actx=null;}}
+// iPhone の消音モードでも鳴るよう、音を作る前に「再生用」と伝えておく（後から伝えると効かないことがある）
+function asPlayback(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}}
+asPlayback();
+function initAudio(){asPlayback();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();loadMusic();}catch(e){actx=null;}}
 function beep(f,d,type,vol){
   if(sdkMute||!actx)return;
   try{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||0.07,actx.currentTime);
