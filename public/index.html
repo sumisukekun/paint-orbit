@@ -525,6 +525,8 @@ function explode(b){
 }
 
 /* ---------- 音 ---------- */
+// iPhone の音の装置は「動作中」と言いながら止まることがある（WebKit の不具合）。曲は <audio> で鳴らし、効果音の装置は止まっていないか見張る
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
 let actx=null,bubT=0;
 function voice(id){for(let i=0;i<4;i++)setTimeout(()=>beep(CH[id].pitch*(i%2?1.5:1),.07,'sawtooth',.05),i*60);}
 function say(k,key){$('bubI').src=icons[k.team];$('bubT').textContent=ct(k.team).say[key];$('bub').style.opacity=1;bubT=1.9;voice(k.team);if(key!=='hit'&&key!=='lost')k.joy=1.3;}
@@ -533,7 +535,7 @@ function asPlayback(){try{if(navigator.audioSession&&navigator.audioSession.type
 asPlayback();
 function initAudio(){asPlayback();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();loadMusic();}catch(e){actx=null;}}
 function beep(f,d,type,vol){
-  if(sdkMute||!actx)return;
+  if(sdkMute||!actx||aDead||actx.state!=='running'&&aOnce)return;
   try{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||0.07,actx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}
 }
@@ -541,17 +543,31 @@ function beep(f,d,type,vol){
 /* ---------- 音楽（曲は music.js が端末の中で作る） ---------- */
 let mOn=true,mWant=false,mBuf=null,mSrc=null,mLoad=false;
 // ふつうは music.mp3 を使う（端末で計算して作ると、始まりの数秒が重くなるため）。読めないときだけ music.js で作る
-const mFile=new Promise(r=>setTimeout(r,document.readyState==='complete'?0:300)).then(()=>fetch('music.mp3',{priority:'low'})).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).catch(()=>null);
-const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,mDec=mFile.then(b=>b&&OAC?new Promise((ok,ng)=>new OAC(2,1,44100).decodeAudioData(b,ok,ng)):Promise.reject());mDec.catch(()=>{}); // 試合の出だしが重くならないよう、開いたときに展開しておく
-function loadMusic(){if(mLoad)return;mLoad=true;mDec.then(b=>{mBuf=b;mLoop=true;if(mWant)music(true);}).catch(makeMusic);}
+const mFile=new Promise(r=>setTimeout(r,document.readyState==='complete'?0:300)).then(()=>fetch(IOS?'music-ios.mp3':'music.mp3',{priority:'low'})).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).catch(()=>null);
+const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,mDec=mFile.then(b=>b&&OAC&&!IOS?new Promise((ok,ng)=>new OAC(2,1,44100).decodeAudioData(b,ok,ng)):Promise.reject());mDec.catch(()=>{}); // 試合の出だしが重くならないよう、開いたときに展開しておく
+const mEl=IOS?new Audio():null;let mUrl='',mElOn=false;
+if(mEl){mEl.loop=true;mEl.preload='auto';mFile.then(b=>{if(!b)return;mUrl=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));if(mElOn)elPlay(true);});}
+function elPlay(top){ // 曲がまだ届いていなければ、無音を鳴らして「再生してよい」という許可だけ先にもらう
+  if(!mEl)return;const u=mUrl||'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQQAAAAAAAAA';
+  if(mEl.dataset.u!==u){mEl.dataset.u=u;mEl.src=u;top=true;}if(top){try{mEl.currentTime=.15;}catch(e){}mEl.playbackRate=1;}const p=mEl.play();if(p)p.catch(()=>{});
+}
+let aDead=false,aOnce=false,wT=0,wC=-1,wN=0;
+function audioWatch(){ // 1秒に1回。止まっていたら入れ直し、それでもだめなら次のタップで作り直す
+  const now=performance.now();if(now-wT<1000)return;const gap=now-wT;wT=now;if(document.hidden||state==='pause'||gap>3000){wC=-1;return;}
+  if(mEl&&mElOn&&mEl.paused)elPlay();
+  if(!actx)return;if(actx.state==='running'){aOnce=true;const c=actx.currentTime;if(c===wC){if(++wN===1){const a=actx;a.suspend().then(()=>a.resume()).catch(()=>{});}else aDead=true;}else{wN=0;aDead=false;}wC=c;}
+  else if(aOnce){actx.resume().catch(()=>{});}
+}
+function loadMusic(){if(mEl||mLoad)return;mLoad=true;mDec.then(b=>{mBuf=b;mLoop=true;if(mWant)music(true);}).catch(makeMusic);}
 let mLoop=false;
 function makeMusic(){if(window.MUSIC)MUSIC.make().then(d=>{if(!actx)return;const b=actx.createBuffer(2,d.l.length,d.sr);b.getChannelData(0).set(d.l);b.getChannelData(1).set(d.r);mBuf=b;if(mWant)music(true);}).catch(()=>{});}
 function music(go){
-  mWant=go;if(mSrc){try{mSrc.stop();}catch(e){}mSrc=null;}
+  mWant=go;if(mEl){mElOn=!!(go&&mOn&&!sdkMute);if(mElOn)elPlay(true);else mEl.pause();return;}
+  if(mSrc){try{mSrc.stop();}catch(e){}mSrc=null;}
   if(!go||!mOn||sdkMute||!actx||!mBuf)return;const g=actx.createGain();g.gain.value=.55;g.connect(actx.destination);
   mSrc=actx.createBufferSource();mSrc.buffer=mBuf;mSrc.loop=true;mSrc.connect(g);if(mLoop){mSrc.loopStart=.15;mSrc.loopEnd=.15+32*16*60/132/4;mSrc.start(0,.15);}else mSrc.start();
 }
-function musicFast(){if(mSrc)mSrc.playbackRate.linearRampToValueAtTime?(mSrc.playbackRate.setValueAtTime(1,actx.currentTime),mSrc.playbackRate.linearRampToValueAtTime(1.09,actx.currentTime+.8)):0;}
+function musicFast(){if(mEl){mEl.playbackRate=1.09;return;}if(mSrc)mSrc.playbackRate.linearRampToValueAtTime?(mSrc.playbackRate.setValueAtTime(1,actx.currentTime),mSrc.playbackRate.linearRampToValueAtTime(1.09,actx.currentTime+.8)):0;}
 $('mus').addEventListener('click',()=>{mOn=!mOn;$('mus').classList.toggle('off',!mOn);music(true);});
 
 /* ---------- 入力 ---------- */
@@ -619,9 +635,11 @@ function updateTut(dt){
 $('tutC').addEventListener('click',()=>setTut(-1));
 // 音は、最初に触ったときに鳴り始める（ブラウザの決まり）
 let aTry=0,aAt=0;['touchend','mousedown','click','keydown'].forEach(n=>addEventListener(n,()=>{
-  const go=state==='play'||state==='countdown';if(state==='pause'||actx&&actx.state==='running'&&(!go||mSrc||!mBuf))return;
-  if(actx&&actx.state!=='running'&&performance.now()-aAt>700&&(aAt=performance.now(),++aTry>3)){try{actx.close();}catch(e){}actx=null;mSrc=null;aTry=0;}
-  const old=actx;initAudio();if(go&&(actx!==old||!mSrc))music(true);
+  const go=state==='play'||state==='countdown';if(state==='pause')return;if(mEl&&mElOn&&mEl.paused)elPlay();
+  if(actx&&actx.state==='running'&&!aDead&&(mEl||!go||mSrc||!mBuf))return;
+  const ua=navigator.userActivation;if(ua&&!ua.isActive)return; // 指をすべらせた操作では音を始められないので、何もしない
+  if(actx&&(aDead||actx.state!=='running')&&performance.now()-aAt>700&&(aAt=performance.now(),aDead||++aTry>2)){try{actx.close();}catch(e){}actx=null;mSrc=null;aTry=0;aDead=aOnce=false;wC=-1;wN=0;}
+  const old=actx;initAudio();if(!mEl&&go&&(actx!==old||!mSrc))music(true);
 },{passive:true,capture:true}));
 function startGame(auto){
   const first=newbie&&!net.on;if(auto!==true)initAudio();music(true);setTut(first?0:-1);document.documentElement.style.setProperty('--ac',TEAMS[player.team].hex);$('mus').style.display='block';$('pau').style.display='flex';$('map').style.display='block';$('pause').style.display='none';state='countdown';reset();dressAll();scene.add(dIm);say(player,'start');karts.forEach(k=>scene.add(k.mesh));camera.clearViewOffset();$('recB').style.display=$('langB').style.display=$('rotB').style.display='none';$('title').style.display=$('result').style.display='none';$('hud').style.display='block';$('pad').style.display='flex';
@@ -630,12 +648,12 @@ function startGame(auto){
 function setPause(v){ // ひとりのときだけ時間が止まる。オンラインは相手がいるので止まらない
   if(v){if(state!=='play'&&state!=='countdown')return;steerOff();
     $('pT').textContent=net.on?T('メニュー','Menu'):T('一時停止','Paused');$('pD').textContent=net.on?T('オンライン対戦中は、試合は止まりません。','The match keeps going while this is open.'):'';$('pD').style.display=net.on?'block':'none';$('pRe').style.display=net.on?'none':'block';$('pQuit').textContent=net.on?T('試合から抜ける','Leave match'):T('やめる','Quit');
-    if(!net.on){prevSt=state;state='pause';if(actx)actx.suspend();}$('pause').style.display='flex';return;}
-  $('pause').style.display='none';if(state==='pause')state=prevSt;if(actx)actx.resume();
+    if(!net.on){prevSt=state;state='pause';if(actx)actx.suspend();if(mEl)mEl.pause();}$('pause').style.display='flex';return;}
+  $('pause').style.display='none';if(state==='pause')state=prevSt;if(actx)actx.resume();if(mEl&&mElOn)elPlay();
 }
 function quit(){setPause(false);setTut(-1);netClose();$('msg').textContent='';$('hud').style.display=$('pad').style.display='none';$('title').style.display='flex';pick(player.team,true);}
 $('pau').addEventListener('click',()=>setPause(true));$('pGo').addEventListener('click',()=>setPause(false));$('pRe').addEventListener('click',()=>{setPause(false);startGame();});$('pQuit').addEventListener('click',quit);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!net.on)setPause(true);if(actx)actx.suspend();}else if(actx&&state!=='pause')actx.resume();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!net.on)setPause(true);if(actx)actx.suspend();if(mEl)mEl.pause();}else if(state!=='pause'){if(actx)actx.resume();if(mEl&&mElOn)elPlay();}});
 $('start').addEventListener('click',()=>startGame());$('again').addEventListener('click',()=>{const go=()=>{if(net.on)netAgain();else startGame();};if(window.PO_ADS&&sdk&&!net.on&&$('dbl').style.display==='block')showAd('midgame',go,go);else go();});
 function useItem(k,second){
   if(state!=='play'||!k.item||k.spin>0)return;
@@ -936,7 +954,7 @@ $('langB').addEventListener('click',()=>setLang(LANG==='en'?'ja':'en',true));
 $('rotB').addEventListener('click',()=>{wantLand=!wantLand;resize();});
 let last=performance.now(),fc=0,slow=0,pr=renderer.getPixelRatio();
 function frame(now){
-  requestAnimationFrame(frame);fc++;if(fc===3)loaded();sdkTick();
+  requestAnimationFrame(frame);fc++;audioWatch();if(mEl&&mUrl&&mElOn&&mEl.currentTime>58.3)mEl.currentTime=.15+mEl.currentTime-58.332;if(fc===3)loaded();sdkTick();
   const dt=Math.max(0.001,Math.min(0.05,(now-last)/1000)),t=now/1000;last=now;
   if(bubT>0){bubT-=dt;if(bubT<=0)$('bub').style.opacity=0;}
   if(stageOn()){if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}drawStage(dt,t);return;}
@@ -1089,7 +1107,11 @@ if(newbie&&touchy){ // 携帯は「軽いタップ」でしか音を始められ
   c.position.set(p.W/2,90,-p.W*.1);c.lookAt(p.W/2,0,p.W/2);planets.forEach(q=>{q.grp.visible=q===p;q.globe.visible=q!==p;});
   try{renderer.setRenderTarget(rt);renderer.render(scene,c);}finally{renderer.setRenderTarget(null);planets.forEach((q,j)=>{q.grp.visible=vis[j][0];q.globe.visible=vis[j][1];});rt.dispose();}
   warm(i+1);},i?250:700);})(0);
-window.__pk={toRoom,get save(){return sv;},hit,dressAll,net,input,get music(){return{buf:!!mBuf,on:!!mSrc,ctx:actx&&actx.state,rate:mSrc&&mSrc.playbackRate.value};},updateHud,rawPaint,renderer,set yaw(v){yaw=v;},hold(v){drag=v?0:null;},startHole,dist,get viewP(){return viewP;},camera,get holeP(){return holeP;},get player(){return player;},say:k=>say(k,'item'),karts,planets,launch,AREA,get state(){return state;},get time(){return timeLeft;},set time(v){timeLeft=v;}};
+if(/[?&]snd\b/.test(location.search)){ // 音の調査用の表示（?snd を付けたときだけ）
+  const d=document.createElement('pre');d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:98;margin:0;padding:5px;background:#000c;color:#7dffb0;font:12px/1.35 monospace;pointer-events:none';document.body.append(d);
+  const lg=[];['touchend','click'].forEach(n=>addEventListener(n,()=>{const u=navigator.userActivation;lg.push(n[0]+(u?u.isActive?'+':'-':'?'));if(lg.length>10)lg.shift();},{capture:true,passive:true}));
+  setInterval(()=>{d.textContent='効果音 '+(actx?actx.state+' '+actx.currentTime.toFixed(1)+(aDead?' DEAD':''):'なし')+'\n曲 '+(mEl?(mEl.paused?'停止':'再生')+' '+mEl.currentTime.toFixed(1)+(mEl.error?' ERR'+mEl.error.code:'')+(mUrl?'':' 読込中'):(mSrc?'on':'off'))+'\n種類 '+(navigator.audioSession?navigator.audioSession.type+' '+(navigator.audioSession.state||''):'-')+'\n'+lg.join(' ');},250);}
+window.__pk={toRoom,get save(){return sv;},hit,dressAll,net,input,get el(){return mEl;},get dead(){return aDead;},get music(){return{buf:!!mBuf,on:!!mSrc,ctx:actx&&actx.state,rate:mSrc&&mSrc.playbackRate.value};},updateHud,rawPaint,renderer,set yaw(v){yaw=v;},hold(v){drag=v?0:null;},startHole,dist,get viewP(){return viewP;},camera,get holeP(){return holeP;},get player(){return player;},say:k=>say(k,'item'),karts,planets,launch,AREA,get state(){return state;},get time(){return timeLeft;},set time(v){timeLeft=v;}};
 })();
 </script>
 </body>

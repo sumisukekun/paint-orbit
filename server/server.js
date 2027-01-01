@@ -11,7 +11,7 @@ const GAME = +process.env.GAME_TIME || 120, WAIT = +process.env.QUICK_WAIT || 15
 const MAX_CONN = 400, PUB = path.join(__dirname, '..', 'public');
 // 起動時に読み込み、文字のファイルは圧縮しておく（更新のたびに再起動するので古くならない）
 const zlib = require('zlib'), CACHE = {}, js = 'text/javascript; charset=utf-8', DAY = 86400;
-for (const [n, type, age] of [['index.html', 'text/html; charset=utf-8', 0], ['art.js', js, 0], ['music.js', js, 0], ['three.min.js', js, DAY * 30], ['music.mp3', 'audio/mpeg', DAY], ['chakra-petch-latin-700-italic.woff2', 'font/woff2', DAY * 30], ['dela-gothic-one-latin-400-normal.woff2', 'font/woff2', DAY * 30], ['LICENSES.txt', 'text/plain; charset=utf-8', DAY]]) {
+for (const [n, type, age] of [['index.html', 'text/html; charset=utf-8', 0], ['art.js', js, 0], ['music.js', js, 0], ['three.min.js', js, DAY * 30], ['music.mp3', 'audio/mpeg', DAY], ['music-ios.mp3', 'audio/mpeg', DAY], ['chakra-petch-latin-700-italic.woff2', 'font/woff2', DAY * 30], ['dela-gothic-one-latin-400-normal.woff2', 'font/woff2', DAY * 30], ['LICENSES.txt', 'text/plain; charset=utf-8', DAY]]) {
   const raw = fs.readFileSync(path.join(PUB, n)), o = { raw, type, age, tag: '"' + require('crypto').createHash('sha1').update(raw).digest('hex').slice(0, 16) + '"' };
   if (/^text/.test(type)) { o.br = zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); o.gz = zlib.gzipSync(raw, { level: 9 }); }
   CACHE['/' + n] = o; if (n === 'index.html') CACHE['/'] = o;
