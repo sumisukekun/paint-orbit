@@ -18,7 +18,7 @@ Whoever paints the most of a planet owns it and earns its stars. After 120 secon
 - Solo against CPU riders, or online for up to 4 players
 - Earn coins and unlock 9 body paints and 5 trails in the garage (looks only, never stronger)
 - New daily goals every day
-- Private rooms: share a 4-digit code with friends
+- Private rooms: invite friends with one link or a 4-digit code
 
 [Controls]
 Steer: Left/Right arrows or A/D

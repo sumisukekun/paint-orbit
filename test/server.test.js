@@ -7,12 +7,12 @@ function cl() { const w = new WebSocket(`ws://127.0.0.1:${PORT}/ws`), c = { w, l
   await wait(1500);
   const a = await cl(), b = await cl(), x = await cl();
   a.tx({ t: 'create', team: 1 }); await wait(80); const code = a.find('room')[0].code;
-  b.tx({ t: 'join', code, team: 1 }); await wait(80);
+  b.tx({ t: 'join', code, team: 1, nm: 'Cool.Cat_7' }); await wait(80); assert.strictEqual(a.find('room').pop().players[1].nm, 'Cool.Cat_7', '名前が相手に届く');
   assert.deepStrictEqual(a.find('room').pop().players.map(p => p.team), [1, 2], '同じキャラは空きへずれる');
-  x.tx({ t: 'join', code: '0000', team: 1 }); await wait(80); assert(x.find('err').length === 1);
+  x.tx({ t: 'join', code: '0000', team: 1, nm: '<b>x</b>' }); await wait(80); assert(x.find('err').length === 1);
   x.tx({ t: 'join', code, team: 1, rev: 9 }); await wait(80); assert.strictEqual(x.find('err').pop().c, 'ver', '版が違うと入れない');
   b.tx({ t: 'start' }); await wait(80); assert(!a.find('go').length, 'ホスト以外は開始できない');
-  a.tx({ t: 'start' }); await wait(80); assert(a.find('go').length && b.find('go').length);
+  a.tx({ t: 'start' }); await wait(80); assert(a.find('go').length && b.find('go').length); assert.strictEqual(a.find('go')[0].nm[2], 'Cool.Cat_7');
   const s = (t, z) => [t, 0, 20, z * 20, 9];
   a.tx({ t: 'm', s: [s(1, 1)] }); await wait(40); b.tx({ t: 'm', s: [s(2, 1), s(1, 1), [2, 0, 500, 0, 9], [2, 9, 0, 0, 9]] }); b.w.send('{bad'); await wait(80);
   const sa = a.find('m').flatMap(m => m.s || []), sb = b.find('m').flatMap(m => m.s || []);

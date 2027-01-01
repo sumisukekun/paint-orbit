@@ -104,6 +104,7 @@ body{background:#05060d}
 #on .r{display:flex;gap:8px;margin:0 0 8px}#on input{flex:1;min-width:0;height:46px;box-sizing:border-box;border:2px solid #56608c;background:#05060d;color:#fff;font-size:20px;font-weight:800;text-align:center;letter-spacing:.2em;border-radius:0}
 #on input::placeholder{color:#a4acca;letter-spacing:0;font-size:14px}
 #slots{list-style:none;margin:0 0 8px;padding:0}#slots li{display:flex;align-items:center;gap:8px;padding:3px 8px;margin:3px 0;background:#1c2136;font-weight:800;font-size:14px}#slots img{width:30px;height:30px}#slots span{margin-left:auto;font-size:12px}
+#live q{quotes:none;display:inline-block;max-width:5.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}#invB{display:none;width:100%;height:42px;border:2px solid #7dffb0;background:#141828;color:#7dffb0;font-weight:800;font-size:15px;margin:0 0 8px}
 #code{font-size:38px;font-family:"Chakra Petch",sans-serif;font-style:italic;color:var(--ac);letter-spacing:.12em}
 #onMsg{min-height:20px;font-size:13px;font-weight:700;margin:2px 0 8px}
 #chips{align-items:flex-start}
@@ -202,7 +203,7 @@ body{background:#05060d}
         <div class="r"><button class="go mp" id="oMake" data-en="Create a room for friends">友だちと部屋を作る</button></div>
         <div class="r"><input id="oCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="部屋の番号" placeholder="部屋番号4ケタ" data-enp="4-digit code"><button class="go mp" id="oJoin" data-en="Join">入る</button></div>
       </div>
-      <div id="onRoom" style="display:none"><h2 id="roomT"></h2><ul id="slots"></ul></div>
+      <div id="onRoom" style="display:none"><h2 id="roomT"></h2><ul id="slots"></ul><button id="invB"></button></div>
       <div id="onMsg" role="status"></div>
       <div class="r"><button class="go sub mp" id="oBack" data-en="Back">もどる</button><button class="go mp" id="oStart" style="display:none" data-en="Start match">試合開始</button></div>
     </div>
@@ -632,7 +633,7 @@ function setPause(v){ // ひとりのときだけ時間が止まる。オンラ�
     if(!net.on){prevSt=state;state='pause';if(actx)actx.suspend();}$('pause').style.display='flex';return;}
   $('pause').style.display='none';if(state==='pause')state=prevSt;if(actx)actx.resume();
 }
-function quit(){setPause(false);netClose();$('msg').textContent='';$('hud').style.display=$('pad').style.display='none';$('title').style.display='flex';pick(player.team,true);}
+function quit(){setPause(false);setTut(-1);netClose();$('msg').textContent='';$('hud').style.display=$('pad').style.display='none';$('title').style.display='flex';pick(player.team,true);}
 $('pau').addEventListener('click',()=>setPause(true));$('pGo').addEventListener('click',()=>setPause(false));$('pRe').addEventListener('click',()=>{setPause(false);startGame();});$('pQuit').addEventListener('click',quit);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!net.on)setPause(true);if(actx)actx.suspend();}else if(actx&&state!=='pause')actx.resume();});
 $('start').addEventListener('click',()=>startGame());$('again').addEventListener('click',()=>{const go=()=>{if(net.on)netAgain();else startGame();};if(window.PO_ADS&&sdk&&!net.on&&$('dbl').style.display==='block')showAd('midgame',go,go);else go();});
@@ -724,7 +725,7 @@ function updateHud(){
     p.lead=l;
   });
   const st=standing();
-  {const w=planets.reduce((s,p)=>s+p.W*p.W,0),h=st.map((x,i)=>'<li'+(x.t===player.team?' class="my"':'')+' style="--c:'+TEAMS[x.t].hex+'"><i>'+(i+1)+'</i><b>'+TEAMS[x.t].name+'</b><span>★'+x.pts+'</span><em>'+Math.round(x.area/w/AREA*100)+'%</em></li>').join('');if($('live').dataset.h!==h){$('live').dataset.h=h;$('live').innerHTML=h;}}
+  {const w=planets.reduce((s,p)=>s+p.W*p.W,0),h=st.map((x,i)=>'<li'+(x.t===player.team?' class="my"':'')+' style="--c:'+TEAMS[x.t].hex+'"><i>'+(i+1)+'</i><b>'+(net.on&&x.t!==player.team&&net.humans.includes(x.t)&&net.nm&&net.nm[x.t]?'<q>'+net.nm[x.t]+'</q>':TEAMS[x.t].name)+'</b><span>★'+x.pts+'</span><em>'+Math.round(x.area/w/AREA*100)+'%</em></li>').join('');if($('live').dataset.h!==h){$('live').dataset.h=h;$('live').innerHTML=h;}}
   const s=Math.max(0,Math.ceil(timeLeft));$('time').textContent=s;$('time').classList.toggle('hurry',s<=10);
 }
 // 記録：この端末に上位20試合を残す（保存できない環境では、開いている間だけ）
@@ -743,7 +744,7 @@ function finish(){
   setTimeout(()=>{
     $('msg').textContent='';$('pad').style.display='none';const st=standing(),r=st.findIndex(s=>s.t===player.team);
     $('hud').style.display='none';$('resTitle').textContent=r===0?''+TEAMS[player.team].name+' WINS':TEAMS[st[0].t].name+' WINS';show(karts[st[0].t-1],'show');say(showK,'win');
-    $('rank').innerHTML=st.map((s,i)=>'<li style="background:'+TEAMS[s.t].hex+'">'+(i+1)+'<img alt="" src="'+icons[s.t]+'">'+TEAMS[s.t].name+(s.t===player.team?T('（あなた）',' (You)'):online&&!net.humans.includes(s.t)?T('（CPU）',' (CPU)'):'')+' <small>'+(planets.filter(p=>leader(p)===s.t).map(p=>p.name).join(T('・',', '))||T('占領なし','No planets'))+'</small><b>★'+s.pts+'</b></li>').join('');
+    $('rank').innerHTML=st.map((s,i)=>'<li style="background:'+TEAMS[s.t].hex+'">'+(i+1)+'<img alt="" src="'+icons[s.t]+'">'+TEAMS[s.t].name+(online&&s.t!==player.team&&net.humans.includes(s.t)&&net.nm&&net.nm[s.t]?' · '+net.nm[s.t]:'')+(s.t===player.team?T('（あなた）',' (You)'):online&&!net.humans.includes(s.t)?T('（CPU）',' (CPU)'):'')+' <small>'+(planets.filter(p=>leader(p)===s.t).map(p=>p.name).join(T('・',', '))||T('占領なし','No planets'))+'</small><b>★'+s.pts+'</b></li>').join('');
     addRec(st,online);award(st,online);$('result').style.display='flex';
   },1600);
 }
@@ -846,34 +847,37 @@ function setOwners(o){
 function view(v){$('pick').style.display=v==='main'?'block':'none';$('how').style.display='none';$('howB').textContent=T('あそびかた','How to play');$('mainBt').style.display=v==='main'?'flex':'none';$('on').style.display=v==='menu'||v==='room'?'block':'none';$('gar').style.display=v==='gar'?'block':'none';$('mis').style.display=v==='mis'?'block':'none';$('extra').style.display=v==='main'?'flex':'none';if(v==='main')extra();$('recs').style.display=v==='recs'?'block':'none';
   $('onMenu').style.display=v==='menu'?'block':'none';$('onRoom').style.display=v==='room'?'block':'none';if(v!=='room')$('oStart').style.display='none';$('recB').style.display=$('langB').style.display=v==='main'&&state==='title'?'block':'none';}
 const omsg=t=>{$('onMsg').textContent=t||'';};
-function netClose(){net.on=false;net.hold=null;const w=net.ws;net.ws=null;if(w){w.onclose=null;w.close();}view('main');omsg('');}
+function netClose(){net.on=false;net.hold=null;net.want=null;roomTell(1);const w=net.ws;net.ws=null;if(w){w.onclose=null;w.close();}view('main');omsg('');}
 function connect(first){
   if(net.ws&&net.ws.readyState===1){netTx(first);return;}
   omsg(T('接続しています…','Connecting…'));let ws;try{const u=new URL(window.PO_WS||'ws',location.href);u.protocol=u.protocol==='http:'?'ws:':'wss:';u.hash='';ws=new WebSocket(u.href);}catch(e){omsg(NOSV());return;}
   net.ws=ws;let open=false;const lim=setTimeout(()=>{if(!open)ws.close();},8000);
   ws.onopen=()=>{open=true;clearTimeout(lim);omsg('');};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}if(m.t==='hi'){net.id=m.id;netTx(first);}else netRx(m);};
-  ws.onclose=()=>{clearTimeout(lim);if(net.ws!==ws)return;const was=net.on;net.ws=null;net.on=false;
+  ws.onclose=()=>{clearTimeout(lim);if(net.ws!==ws)return;const was=net.on;net.ws=null;net.on=false;roomTell(1);
     if(was&&state!=='show'&&state!=='title'){$('pause').style.display='none';$('msg').textContent='';$('hud').style.display=$('pad').style.display='none';$('title').style.display='flex';pick(player.team,true);}
     if(state==='title'){view('menu');omsg(open?T('接続が切れました。もう一度お試しください','Connection lost. Please try again'):NOSV());}};
 }
 const NOSV=()=>T('オンライン用サーバーにつながりません。通信状況を確認してください',"Can't reach the online server. Please check your connection");
+const me0=()=>({rev:REV,sk:[sv.sb,sv.st],nm:uname});let uname='';
 const REV=1; // 景色・塗りの計算を変えたら上げる。版が違う端末どうしは同じ部屋に入れない
 const ERRS={ver:['ゲームの版が違います。両方とも開き直してください','Different game versions. Please reload both'],none:['その番号の部屋が見つかりません','No room with that code'],busy:['試合中です。終わるまで待ってください','A match is in progress. Please wait'],full:['満員です','That room is full']};
 function netRx(m){
-  if(m.t==='err'){omsg(ERRS[m.c]?T(...ERRS[m.c]):m.m);return;}
+  if(m.t==='err'&&m.c==='busy'&&net.want){const w=net.want;omsg(T('試合中です。終わったら自動で入ります…','Match in progress. You will join when it ends…'));setTimeout(()=>{if(net.want===w&&state==='title')netTx({t:'join',...me0(),code:w,team:player.team});},8000);return;}
+  if(m.t==='err'){net.want=null;omsg(ERRS[m.c]?T(...ERRS[m.c]):m.m);return;}
   if(m.t==='room'){
-    const me=m.players.find(p=>p.id===net.id);if(!me)return;net.room=m;
+    const me=m.players.find(p=>p.id===net.id);if(!me)return;net.room=m;net.want=null;roomTell();
     if(state!=='title'){net.hold=m;return;}
     if(player.team!==me.team){pick(me.team,true);net.moved=1;}
     view('room');$('roomT').textContent='';
     if(m.pub)$('roomT').textContent=T('対戦相手を探しています… あと'+(m.in==null?'':m.in)+'秒','Finding players… '+(m.in==null?'':m.in)+'s');else{$('roomT').append(T('部屋番号 ','Room code '));const b=document.createElement('span');b.id='code';b.textContent=m.code;$('roomT').append(b);}
-    $('slots').replaceChildren(...[1,2,3,4].map(t=>{const p=m.players.find(p=>p.team===t),li=document.createElement('li'),im=document.createElement('img'),sp=document.createElement('span');im.src=icons[t];im.alt='';li.append(im,CH[t].name,sp);sp.textContent=p?(p.id===net.id?T('あなた','You'):T('プレイヤー','Player')):T('空き（CPU）','Open (CPU)');if(!p)li.style.opacity=.6;return li;}));
+    $('slots').replaceChildren(...[1,2,3,4].map(t=>{const p=m.players.find(p=>p.team===t),li=document.createElement('li'),im=document.createElement('img'),sp=document.createElement('span');im.src=icons[t];im.alt='';li.append(im,CH[t].name,sp);sp.textContent=p?(p.id===net.id?T('あなた','You')+(p.nm?' · '+p.nm:''):p.nm||T('プレイヤー','Player')):T('空き（CPU）','Open (CPU)');if(!p)li.style.opacity=.6;return li;}));
+    $('invB').style.display=m.pub||m.players.length>3?'none':'block';$('invB').textContent=T('🔗 招待リンクを送る','🔗 Invite friends (copy link)');
     const h=m.host===net.id;$('oStart').style.display=!m.pub&&h?'block':'none';
     omsg(net.moved?T('同じライダーがいたので '+CH[me.team].name+' になりました','That rider was taken, so you are '+CH[me.team].name):m.pub?T('人数が足りない分はCPUが入ります','CPU riders fill empty spots'):h?T('友だちに番号を伝えてください。そろったら試合開始','Share this code with friends, then start'):T('部屋を作った人の開始を待っています','Waiting for the host to start'));return;
   }
   if(m.t==='go'){
-    if(state==='show')$('result').style.display='none';net.moved=0;net.on=true;net.own=m.o;net.humans=m.humans;net.sk=m.sk;net.stamps=[];net.ev={};net.t=0;net.hold=null;
+    if(state==='show')$('result').style.display='none';net.moved=0;net.on=true;roomTell();net.own=m.o;net.humans=m.humans;net.sk=m.sk;net.nm=m.nm||{};net.stamps=[];net.ev={};net.t=0;net.hold=null;
     startGame();timeLeft=m.time;return;
   }
   if(!net.on)return;
@@ -889,16 +893,37 @@ function netRx(m){
   if(m.t==='e'){erase(planets[m.p],m.rad);return;}
   if(m.t==='end'){planets.forEach((p,i)=>{p.counts=m.counts[i].slice();});timeLeft=0;if(state!=='play'&&state!=='countdown')return;updateHud();finish();}
 }
+/* 招待：リンクから部屋へ直接入る。CrazyGames では部屋の状態も伝える */
+let told='';
+function roomTell(left){
+  if(!sdk||!sdk.game.updateRoom)return;const r=net.room;
+  try{if(left||!r){if(told){told='';sdk.game.leftRoom();}return;}
+    const o={roomId:String(r.code),isJoinable:!r.pub&&!net.on&&r.players.length<4};if(o.isJoinable)o.inviteParams={room:String(r.code)};
+    const k=JSON.stringify(o);if(k!==told){told=k;sdk.game.updateRoom(o);}}catch(e){}
+}
+function toRoom(code){ // code なし＝友だち用の部屋を新しく作る。遊んでいる途中でも切り上げて移る
+  if(state==='end')return setTimeout(()=>toRoom(code),800);
+  if(code!=null&&!/^\d{4}$/.test(code=String(code)))return;
+  if(code!=null&&net.ws&&net.room&&!net.room.pub&&String(net.room.code)===code)return;
+  newbie=false;gate=false;loaded();$('pause').style.display='none';
+  if(state==='show')$('back').click();else if(state!=='title')quit();
+  setTut(-1);netClose();view('menu');if(code!=null){net.want=code;connect({t:'join',...me0(),code,team:player.team});}else connect({t:'create',...me0(),team:player.team});
+}
+$('invB').addEventListener('click',async()=>{const r=net.room;if(!r)return;let u='';try{u=sdk&&sdk.game.inviteLink?await sdk.game.inviteLink({room:String(r.code)}):'';}catch(e){}
+  if(!u){const q=new URL(location.href);q.search='?room='+r.code;q.hash='';u=q.href;}
+  const ok=()=>omsg(T('リンクをコピーしました。友だちに送ってください','Link copied. Send it to your friends'));
+  if(!sdk&&touchy&&navigator.share){try{await navigator.share({title:'PAINT ORBIT',text:T('PAINT ORBITで対戦しよう！ 部屋番号 '+r.code,'Play PAINT ORBIT with me! Room '+r.code),url:u});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(u);ok();}catch(e){const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();let d=false;try{d=document.execCommand('copy');}catch(_){}t.remove();d?ok():omsg(u);}});
 function netAgain(){ // だれかと対戦→次の相手を探す／部屋→同じ部屋へもどる
   const pub=net.room&&net.room.pub,h=net.hold;net.on=false;net.hold=null;$('result').style.display='none';$('title').style.display='flex';$('hud').style.display='none';pick(player.team,true);
-  if(pub)connect({t:'quick',rev:REV,sk:[sv.sb,sv.st],team:player.team});else if(h)netRx(h);else view('menu');
+  if(pub)connect({t:'quick',...me0(),team:player.team});else if(h)netRx(h);else view('menu');
 }
 $('onB').addEventListener('click',()=>{initAudio();view('menu');omsg('');});
-$('oQuick').addEventListener('click',()=>connect({t:'quick',rev:REV,sk:[sv.sb,sv.st],team:player.team}));
-$('oMake').addEventListener('click',()=>connect({t:'create',rev:REV,sk:[sv.sb,sv.st],team:player.team}));
-$('oJoin').addEventListener('click',()=>{const c=$('oCode').value.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim();if(!/^\d{4}$/.test(c)){omsg(T('4ケタの番号を入れてください','Enter the 4-digit code'));return;}connect({t:'join',rev:REV,sk:[sv.sb,sv.st],code:c,team:player.team});});
+$('oQuick').addEventListener('click',()=>connect({t:'quick',...me0(),team:player.team}));
+$('oMake').addEventListener('click',()=>connect({t:'create',...me0(),team:player.team}));
+$('oJoin').addEventListener('click',()=>{const c=$('oCode').value.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).trim();if(!/^\d{4}$/.test(c)){omsg(T('4ケタの番号を入れてください','Enter the 4-digit code'));return;}connect({t:'join',...me0(),code:c,team:player.team});});
 $('oStart').addEventListener('click',()=>netTx({t:'start'}));
-$('oBack').addEventListener('click',()=>{if($('onRoom').style.display==='block'){netTx({t:'leave'});net.moved=0;view('menu');omsg('');}else netClose();});
+$('oBack').addEventListener('click',()=>{if($('onRoom').style.display==='block'){netTx({t:'leave'});net.moved=0;net.want=null;net.room=null;roomTell(1);view('menu');omsg('');}else netClose();});
 function setLang(l,save){
   LANG=l;document.documentElement.lang=l;if(save)try{localStorage.setItem('po-lang',l);}catch(e){}
   document.querySelectorAll('[data-en]').forEach(e=>{if(e.dataset.ja===undefined)e.dataset.ja=e.textContent;e.textContent=T(e.dataset.ja,e.dataset.en);});
@@ -1044,10 +1069,15 @@ function sdkTick(){const on=state==='play'||state==='countdown';if(!sdk||on===sd
   await C.init();if(C.environment==='disabled')return;sdk=C;try{if(C.data){const d=C.data.getItem('po-save');if(adopt(d)){try{localStorage.setItem('po-save',d);}catch(e){}if(state==='title'){dress(player,sv.sb,sv.st);extra();}}else if(sv.v)C.data.setItem('po-save',JSON.stringify(sv));}}catch(e){}
   const mute=s=>{sdkMute=!!(s&&s.muteAudio);music(mWant);};mute(C.game.settings);if(C.game.addSettingsChangeListener)C.game.addSettingsChangeListener(mute);
   const l=C.user&&C.user.systemInfo&&C.user.systemInfo.locale;let saved=null;try{saved=localStorage.getItem('po-lang');}catch(e){}if(l&&!saved)setLang(/^ja/i.test(l)?'ja':'en');
+  const nick=u=>{uname=u&&/^[\w.]{1,20}$/.test(u.username||'')?u.username:'';};
+  try{if(C.user&&C.user.getUser)nick(await C.user.getUser());if(C.user&&C.user.addAuthListener)C.user.addAuthListener(nick);}catch(e){}
+  try{const G=C.game,room=(G.inviteParams&&G.inviteParams.room)||(G.getInviteParam&&G.getInviteParam('room'));if(G.addJoinRoomListener)G.addJoinRoomListener(p=>{if(p&&p.room)toRoom(p.room);});
+    if(room)toRoom(room);else if(G.isInstantMultiplayer)toRoom();}catch(e){}
 }catch(e){}})();
 reset();setLang(LANG);resize();pick(1,true);requestAnimationFrame(frame);
 try{newbie=!localStorage.getItem('po-seen')&&!recs.length;}catch(e){}
 if(/[?&]menu\b/.test(location.search))newbie=false;
+const inv=(/[?&]room=(\d{4})\b/.exec(location.search)||[])[1];if(inv){newbie=false;toRoom(inv);try{history.replaceState(null,'',location.pathname);}catch(e){}}
 if(newbie&&touchy){ // 携帯は「軽いタップ」でしか音を始められないので、1回だけタップしてもらう
   const l=$('load'),b=document.createElement('button');gate=true;b.className='tap';b.textContent=T('タップしてスタート','TAP TO START');l.append(b);
   if(/\bLine\//.test(navigator.userAgent)&&window.top===window){const a=document.createElement('a');a.href='?openExternalBrowser=1&t='+Date.now();a.textContent=T('LINEの中だと、操作中に画面が閉じることがあります。ここを押すとブラウザで開きます','Steering can close this page inside LINE. Tap here to open it in your browser');a.addEventListener('click',e=>e.stopPropagation());l.append(a);}
@@ -1059,7 +1089,7 @@ if(newbie&&touchy){ // 携帯は「軽いタップ」でしか音を始められ
   c.position.set(p.W/2,90,-p.W*.1);c.lookAt(p.W/2,0,p.W/2);planets.forEach(q=>{q.grp.visible=q===p;q.globe.visible=q!==p;});
   try{renderer.setRenderTarget(rt);renderer.render(scene,c);}finally{renderer.setRenderTarget(null);planets.forEach((q,j)=>{q.grp.visible=vis[j][0];q.globe.visible=vis[j][1];});rt.dispose();}
   warm(i+1);},i?250:700);})(0);
-window.__pk={get save(){return sv;},hit,dressAll,net,input,get music(){return{buf:!!mBuf,on:!!mSrc,ctx:actx&&actx.state,rate:mSrc&&mSrc.playbackRate.value};},updateHud,rawPaint,renderer,set yaw(v){yaw=v;},hold(v){drag=v?0:null;},startHole,dist,get viewP(){return viewP;},camera,get holeP(){return holeP;},get player(){return player;},say:k=>say(k,'item'),karts,planets,launch,AREA,get state(){return state;},get time(){return timeLeft;},set time(v){timeLeft=v;}};
+window.__pk={toRoom,get save(){return sv;},hit,dressAll,net,input,get music(){return{buf:!!mBuf,on:!!mSrc,ctx:actx&&actx.state,rate:mSrc&&mSrc.playbackRate.value};},updateHud,rawPaint,renderer,set yaw(v){yaw=v;},hold(v){drag=v?0:null;},startHole,dist,get viewP(){return viewP;},camera,get holeP(){return holeP;},get player(){return player;},say:k=>say(k,'item'),karts,planets,launch,AREA,get state(){return state;},get time(){return timeLeft;},set time(v){timeLeft=v;}};
 })();
 </script>
 </body>

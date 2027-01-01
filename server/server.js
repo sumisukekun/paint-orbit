@@ -32,7 +32,7 @@ const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8192 });
 
 const send = (c, o) => { if (c.readyState === 1 && c.bufferedAmount < 262144) c.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const cast = (r, o) => { const s = JSON.stringify(o); r.players.forEach(p => send(p, s)); };
-const lobby = r => cast(r, { t: 'room', code: r.code, pub: r.pub, host: r.players[0] && r.players[0].id, in: r.pub && r.startAt ? Math.max(0, Math.ceil((r.startAt - Date.now()) / 1000)) : null, players: r.players.map(p => ({ id: p.id, team: p.team })) });
+const lobby = r => cast(r, { t: 'room', code: r.code, pub: r.pub, host: r.players[0] && r.players[0].id, in: r.pub && r.startAt ? Math.max(0, Math.ceil((r.startAt - Date.now()) / 1000)) : null, players: r.players.map(p => ({ id: p.id, team: p.team, nm: p.nm || '' })) });
 const owners = r => { const h = r.players[0].id, o = [0, h, h, h, h]; r.players.forEach(p => { o[p.team] = p.id; }); r.owner = o; return o; };
 
 function makeRoom(pub, rev) {
@@ -54,7 +54,7 @@ function leave(c) {
 function start(r) {
   if (r.state !== 'lobby' || !r.players.length) return;
   r.state = 'play'; r.startAt = 0; r.sim = new Sim(); r.hole = Math.floor(Math.random() * 3);
-  cast(r, { t: 'go', o: owners(r), humans: r.players.map(p => p.team), sk: Object.fromEntries(r.players.map(p => [p.team, p.sk])), time: GAME, holeAt: HOLE_AT });
+  cast(r, { t: 'go', o: owners(r), humans: r.players.map(p => p.team), sk: Object.fromEntries(r.players.map(p => [p.team, p.sk])), nm: Object.fromEntries(r.players.map(p => [p.team, p.nm || ''])), time: GAME, holeAt: HOLE_AT });
   const at = (s, f) => r.timers.push(setTimeout(() => { if (rooms.get(r.code) === r && r.sim) f(); }, s * 1000)), T0 = 3;
   r.t0 = Date.now() + T0 * 1000;
   for (let s = 5; s < GAME; s += 5) at(T0 + s, () => cast(r, { t: 'c', left: (r.t0 + GAME * 1000 - Date.now()) / 1000 }));
@@ -87,7 +87,7 @@ wss.on('connection', c => {
   c.on('message', d => {
     if (++c.msgs > 60) return; let m; try { m = JSON.parse(d); } catch (e) { return; } if (!m || typeof m !== 'object') return;
     const team = [1, 2, 3, 4].includes(m.team) ? m.team : 1, rev = Number.isInteger(m.rev) ? m.rev : 0; // rev：ゲームの版。違う版どうしは景色や箱の位置が合わない
-    if (m.t === 'm') return game(c, m); if (m.t === 'quick' || m.t === 'create' || m.t === 'join') c.sk = skin(m.sk);
+    if (m.t === 'm') return game(c, m); if (m.t === 'quick' || m.t === 'create' || m.t === 'join') { c.sk = skin(m.sk); c.nm = typeof m.nm === 'string' && /^[\w.]{1,20}$/.test(m.nm) ? m.nm : ''; }
     if (m.t === 'quick') return enter(c, [...rooms.values()].find(r => r.pub && r.rev === rev && r.state === 'lobby' && r.players.length < 4 && r !== c.room) || makeRoom(true, rev), team);
     if (m.t === 'create') return enter(c, makeRoom(false, rev), team);
     if (m.t === 'join') { const r = rooms.get(String(m.code)); if (++c.tries > 20) return c.close();
