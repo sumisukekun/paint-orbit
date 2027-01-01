@@ -8,6 +8,9 @@
 <meta property="og:title" content="PAINT ORBIT">
 <meta property="og:description" content="Race, splash paint and conquer planets. ／ 星をペンキで塗って奪い合うオンラインカートゲーム">
 <meta name="claude:search" content="ペンキカート・スペース（PAINT ORBIT）は、4人のライダーから1人を選び、専用マシンで停電した星をペンキで塗って占領する3Dの陣取りレースゲームです。塗った場所の街に自分の色のネオンが灯ります。光の柱で別の星へジャンプし、120秒後に占領した星の得点で勝敗が決まります。暗い宇宙にネオンが光るストリート調。宇宙カート、惑星、塗りバトル、サイバーパンク。">
+<script>(function(){try{var L=/\bLine\//.test(navigator.userAgent),h=/[?&]openExternalBrowser=1/.test(location.search);
+if(L&&!h&&window.top===window)location.replace(location.pathname+(location.search?location.search+'&':'?')+'openExternalBrowser=1'+location.hash);
+else if(!L&&h)history.replaceState(null,'',location.pathname+location.search.replace(/[?&]openExternalBrowser=1/,'').replace(/^&/,'?')+location.hash);}catch(e){}})();</script>
 <link rel="preload" href="three.min.js" as="script"><link rel="preload" href="art.js" as="script">
 <style>@font-face{font-family:"Chakra Petch";font-style:italic;font-weight:700;font-display:swap;src:url(chakra-petch-latin-700-italic.woff2) format("woff2")}@font-face{font-family:"Dela Gothic One";font-display:swap;src:url(dela-gothic-one-latin-400-normal.woff2) format("woff2");unicode-range:U+0-2FF}</style>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
@@ -142,6 +145,7 @@ body{background:#05060d}
 #pause{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,6,13,.72)}
 #pause .sheet{max-width:300px;max-height:none;padding:16px}#pause h2{margin:0 0 4px;font-size:22px}#pause p{margin:0 0 12px;font-size:13px}#pause .go{display:block;width:100%;margin-top:9px;font-size:17px}
 #load{position:fixed;inset:0;z-index:99;background:#0b0d1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .3s}#load b{font:italic 700 44px "Chakra Petch",system-ui,sans-serif;letter-spacing:-.03em;color:#fff;text-shadow:3px 4px 0 #ff2e88}
+#load a{color:#cfd6f5;font-size:14px;line-height:1.6;text-align:center;max-width:300px}#load.gate b+i{display:none}#load .tap{display:none;font:900 24px system-ui,sans-serif;color:#fff;background:#ff2e88;padding:18px 30px;border:0}#load.gate .tap{display:block;animation:tp 1s infinite alternate}@keyframes tp{to{transform:scale(1.06)}}
 #load i{display:block;width:180px;height:8px;background:#262c46;overflow:hidden}#load i::after{content:"";display:block;width:60px;height:8px;background:#ff2e88;animation:ld 1s infinite linear}@keyframes ld{from{transform:translateX(-60px)}to{transform:translateX(180px)}}
 </style>
 </head>
@@ -215,7 +219,7 @@ body{background:#05060d}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const loaded=()=>{const l=$('load');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),320);}};addEventListener('error',loaded);
+let gate=false;const loaded=()=>{const l=$('load');if(gate)return;if(l){l.style.opacity=0;setTimeout(()=>l.remove(),320);}};addEventListener('error',loaded);
 // 部品が届かなかったときは、2回まで自動で開き直す
 const again=()=>{try{const k=+(sessionStorage.getItem('po-re')||0);if(k<2){sessionStorage.setItem('po-re',k+1);setTimeout(()=>location.reload(),2500);return true;}}catch(e){}return false;};
 if(window.THREE&&window.ART)try{sessionStorage.removeItem('po-re');}catch(e){}
@@ -556,6 +560,7 @@ function key(e,v){
 addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));
 addEventListener('blur',steerOff);
 addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(e.cancelable&&!(e.target.closest&&e.target.closest('.sc,input')))e.preventDefault();},{passive:false});$('zone').addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
 
 /* ---------- 進行 ---------- */
 let used=false,prevSt='play',state='title',timeLeft=GAME_TIME,cd=0,cdT=0,cdShown=9,hudT=0,toastT=0,lastSec=999;
@@ -585,18 +590,20 @@ const TUT=[
   {ic:'💥',t:()=>touchy?T('右下の丸をタップして使う','Tap the round button to use it'):T('スペースキーで使う','Press SPACE to use it'),ok:()=>used},
   {go:()=>{let b=null,m=1e9;player.p.pads.forEach(x=>{const d=dist(player.p,x.n,player.n);if(d<m){m=d;b=x;}});return b&&b.n;},t:()=>T('光の柱で別の星へ飛ぼう','Drive into a light beam to fly to a new planet'),ok:()=>player.fly},
   {ic:'★',t:()=>T('いちばん広く塗った星の★がもらえる。多い人の勝ち！','Own a planet to earn its ★. Most ★ wins!'),ok:()=>tutT>6}];
-function setTut(i){tut=i;tutT=tutS=0;if(i===2&&!net.on&&!player.fly&&!player.item){const p=player.p,at=[44,56,34,68].map(m=>player.n.clone().addScaledVector(player.f,m)).find(n=>p.rockList.every(q=>dist(p,q.n,n)>q.r+7)&&p.pads.every(q=>dist(p,q.n,n)>16)),b=p.boxList.find(x=>x.cool<=0);if(at&&b)b.n.copy(at);}const on=i>=0&&i<TUT.length;if(!on)tut=-1;$('tut').style.display=on?'flex':'none';$('zone').parentNode.classList.toggle('teach',i===0);if(on){$('tutX').textContent=TUT[i].t();$('tutI').textContent=TUT[i].ic||'▲';$('tutI').style.transform='';}}
+function crateAhead(){if(!net.on&&!player.fly&&!player.item){const p=player.p,at=[44,56,34,68].map(m=>player.n.clone().addScaledVector(player.f,m)).find(n=>p.rockList.every(q=>dist(p,q.n,n)>q.r+7)&&p.pads.every(q=>dist(p,q.n,n)>16)),b=p.boxList.find(x=>x.cool<=0&&dist(p,x.n,player.n)>25);if(at&&b)b.n.copy(at);}}
+let tutC=0;
+function setTut(i){tutC=0;tut=i;tutT=tutS=0;if(i===2)crateAhead();const on=i>=0&&i<TUT.length;if(!on)tut=-1;$('tut').style.display=on?'flex':'none';$('zone').parentNode.classList.toggle('teach',i===0);if(on){$('tutX').textContent=TUT[i].t();$('tutI').textContent=TUT[i].ic||'▲';$('tutI').style.transform='';}}
 function updateTut(dt){
   if(tut<0)return;if(state!=='play'){if(state!=='countdown'&&state!=='pause')setTut(-1);return;}
-  tutT+=dt;if(input.l||input.r)tutS+=dt;const q=TUT[tut];
+  tutT+=dt;if(tut===2&&(tutC+=dt)>5&&!player.fly){tutC=0;if(!player.p.boxList.some(x=>x.cool<=0&&dist(player.p,x.n,player.n)<25))crateAhead();}if(input.l||input.r)tutS+=dt;const q=TUT[tut];
   if(q.go&&!player.fly){const n=q.go();if(n){const e=toward(player.p,player.n,n);$('tutI').style.transform='rotate('+Math.atan2(e.dot(rightOf(player.f)),e.dot(player.f))+'rad)';$('tutX').textContent=q.t()+'  '+Math.round(e.length())+'m';}}
   if(q.ok()){beep(980,.1,'triangle',.1);setTut(tut+1);}else if(tutT>22)setTut(tut+1);
 }
 $('tutC').addEventListener('click',()=>setTut(-1));
 // 音は、最初に触ったときに鳴り始める（ブラウザの決まり）
-let aTry=0;['touchend','pointerup','mousedown','click','keydown'].forEach(n=>addEventListener(n,()=>{
+let aTry=0,aAt=0;['touchend','mousedown','click','keydown'].forEach(n=>addEventListener(n,()=>{
   const go=state==='play'||state==='countdown';if(state==='pause'||actx&&actx.state==='running'&&(!go||mSrc||!mBuf))return;
-  if(actx&&actx.state!=='running'&&++aTry>2){try{actx.close();}catch(e){}actx=null;mSrc=null;aTry=0;}
+  if(actx&&actx.state!=='running'&&performance.now()-aAt>700&&(aAt=performance.now(),++aTry>3)){try{actx.close();}catch(e){}actx=null;mSrc=null;aTry=0;}
   const old=actx;initAudio();if(go&&(actx!==old||!mSrc))music(true);
 },{passive:true,capture:true}));
 function startGame(auto){
@@ -939,7 +946,11 @@ function sdkTick(){const on=state==='play'||state==='countdown';if(!sdk||on===sd
 reset();setLang(LANG);resize();pick(1,true);requestAnimationFrame(frame);
 try{newbie=!localStorage.getItem('po-seen')&&!recs.length;}catch(e){}
 if(/[?&]menu\b/.test(location.search))newbie=false;
-if(newbie)startGame(true); // 初めての人は、説明やメニューより先に走り出す
+if(newbie&&touchy){ // 携帯は「軽いタップ」でしか音を始められないので、1回だけタップしてもらう
+  const l=$('load'),b=document.createElement('button');gate=true;b.className='tap';b.textContent=T('タップしてスタート','TAP TO START');l.append(b);
+  if(/\bLine\//.test(navigator.userAgent)&&window.top===window){const a=document.createElement('a');a.href='?openExternalBrowser=1&t='+Date.now();a.textContent=T('LINEの中だと、操作中に画面が閉じることがあります。ここを押すとブラウザで開きます','Steering can close this page inside LINE. Tap here to open it in your browser');a.addEventListener('click',e=>e.stopPropagation());l.append(a);}
+  l.classList.add('gate');l.addEventListener('click',()=>{if(!gate)return;gate=false;initAudio();loaded();startGame();});
+}else if(newbie)startGame(true); // 初めての人は、説明やメニューより先に走り出す
 // タイトルの間に、3つの星を小さく1回ずつ描いて描画の準備を済ませる（試合の出だしと初めてのジャンプ先でカクつかないように）
 (function warm(i){setTimeout(()=>{
   if(i>=planets.length||state!=='title')return;const rt=new THREE.WebGLRenderTarget(64,64),c=new THREE.PerspectiveCamera(100,1,.5,1700),p=planets[i],vis=planets.map(q=>[q.grp.visible,q.globe.visible]);
