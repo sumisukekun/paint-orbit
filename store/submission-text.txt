@@ -16,6 +16,8 @@ Whoever paints the most of a planet owns it and earns its stars. After 120 secon
 - Three planets to paint, with instant jumps between them
 - Paint bombs, turbo and wide paint. Hold up to two items
 - Solo against CPU riders, or online for up to 4 players
+- Earn coins and unlock 9 body paints and 5 trails in the garage (looks only, never stronger)
+- New daily goals every day
 - Private rooms: share a 4-digit code with friends
 
 [Controls]
@@ -29,6 +31,7 @@ Orientation: Landscape    Mobile friendly: Yes
 Multiplayer: Online, 1-4 players (CPU riders fill empty seats)
 Suggested category: Driving / .io    Tags: kart, paint, territory, multiplayer, 3D
 Languages: English, Japanese
+Saves progress: Yes (CrazyGames SDK data module)
 In-game purchases: No    External ads: No
 
 [Credits]
