@@ -317,7 +317,7 @@ const GF='precision highp float;varying vec3 vW;uniform sampler2D tP;uniform sam
  'float d=length(e.xz);c=mix(c,c*.72+hz*.28,smoothstep(45.,150.,d));c+=vec3(.5,.5,1.)*smoothstep(95.,150.,d)*.22;gl_FragColor=vec4(c,1.);}';
 
 const planets=PLANET_DEF.map((d,idx)=>{
-  const p=Object.assign({idx,owner:new Uint8Array(N*N),pix:new Uint8Array(N*N*4),counts:[AREA,0,0,0,0],dirty:true,lead:0,pads:[],rockList:[],plants:[],bigs:[],boxList:[],grp:new THREE.Group()},d);Object.defineProperty(p,'name',{get:()=>T(...d.nm)});
+  const p=Object.assign({idx,owner:new Uint8Array(N*N),pix:new Uint8Array(N*N*4),counts:[AREA,0,0,0,0],dirty:true,lead:0,pads:[],rockList:[],gates:[],plants:[],bigs:[],boxList:[],grp:new THREE.Group()},d);Object.defineProperty(p,'name',{get:()=>T(...d.nm)});
   // 地面のもよう：街は道路と区画、砂漠は風紋、氷はひび
   const b=new Uint8Array(N*N*4),C=12,m1=d.W/N;
   const G=128,gn=new Float32Array(G*G);for(let j=0;j<G;j++)for(let i=0;i<G;i++){const u=i/G,v=j/G,cu=Math.cos(u*TAU),su=Math.sin(u*TAU),cv=Math.cos(v*TAU),sv=Math.sin(v*TAU);gn[j*G+i]=A.fbm((2+cv)*cu*1.5+20+idx*7,(2+cv)*su*1.5+20,sv*2+20);}
@@ -391,9 +391,9 @@ const BIG=2.1,BARE=[0x767d99,0xa58c7c,0xa6bbdf].map(c=>new THREE.Color(c)),GREY=
 planets.forEach(p=>{
   const used=p.pads.map(a=>({n:a.n,r:11})).concat(p.idx?[]:STARTS.map(n=>({n,r:9})));
   const place=(r,tries)=>{let n;for(let i=0;i<tries;i++){n=V(srand()*p.W,0,srand()*p.W);if(used.every(u=>dist(p,u.n,n)>u.r+r))return n;}return null;};
-  const putBig=(kind,gap)=>{const n=place(gap,900);if(!n)return;const o=A.makeBig(kind);o.r*=BIG;o.g.quaternion.setFromAxisAngle(UP,srand()*6.28);p.grp.add(o.g);
-    used.push({n,r:o.r+1});p.rockList.push({n,r:o.r});p.bigs.push({n,mat:o.mat,g:o.g,o:0,pop:0});};
-  putBig(p.mark,16);p.big.forEach(b=>{for(let i=0;i<b[1];i++)putBig(b[0],b[0]==='hull'||b[0]==='berg'?15:12);});p.bigs.forEach(b=>b.g.scale.setScalar(BIG));
+  const putBig=(kind,gap)=>{const n=place(gap,900);if(!n)return;const o=A.makeBig(kind),yw=srand()*6.28,gate=kind==='mine';if(gate){o.g.children.forEach(c=>c.scale.setScalar(1.5));o.r*=1.5;}o.r*=BIG;o.g.quaternion.setFromAxisAngle(UP,yw);p.grp.add(o.g);
+    used.push({n,r:o.r+1});const rk={n,r:o.r};if(gate){rk.dir=V(Math.sin(yw),0,Math.cos(yw));p.gates.push(rk);}p.rockList.push(rk);p.bigs.push({n,mat:o.mat,g:o.g,o:0,pop:0});};
+  putBig(p.mark,16);p.big.forEach(b=>{for(let i=0;i<b[1];i++)putBig(b[0],b[0]==='mine'?20:b[0]==='hull'||b[0]==='berg'?15:12);});p.bigs.forEach(b=>b.g.scale.setScalar(BIG));
   for(let i=0;i<p.boxes;i++){const n=place(6,400)||V(srand()*p.W,0,srand()*p.W),m=A.capsule();m.scale.setScalar(2);p.grp.add(m);used.push({n,r:3});p.boxList.push({n,mesh:m,cool:0});}
   p.flora.concat([['drone',p.popo]]).forEach(f=>{
     const geo=A.FLORA[f[0]](),mat=A.toon(),im=new THREE.InstancedMesh(geo,mat,f[1]),ol=new THREE.InstancedMesh(geo,A.outline(.045),f[1]);ol.instanceMatrix=im.instanceMatrix;im.frustumCulled=ol.frustumCulled=false;p.grp.add(im,ol);
@@ -495,7 +495,7 @@ function updateFly(k,want,dt){
   k.q.copy(basisQ(UP,k.f)).multiply(_q.setFromAxisAngle(_v.set(1,0,0),-k.pitch)).multiply(_q.setFromAxisAngle(_v.set(0,0,1),k.steer*.45));
   if(k===player){marker.visible=!!fl.ph;if(fl.ph){marker.position.copy(landAt(k)).setY(.5);marker.quaternion.setFromUnitVectors(V(0,0,1),UP);}}
   if(fl.t>=1){
-    k.n.copy(landAt(k));k.h=k.pitch=0;k.pos.copy(k.n);k.fly=null;k.padCool=1.5;k.speed=BASE_SPEED;k.stay=14+Math.random()*10;k.retarget=0;
+    k.n.copy(landAt(k));k.h=k.pitch=0;k.pos.copy(k.n);k.fly=null;k.padCool=1.5;k.speed=BASE_SPEED;k.stay=14+Math.random()*10;k.retarget=0;if(k===player&&k.p.gates.length>1&&!gateTip&&tut<0){gateTip=true;setTimeout(()=>{if(state==='play'&&player.p.gates.length>1)toast(T('坑道に入ると、別の坑道へ抜けられる','Drive into a mine to pop out of another one'),3);},1500);}
     paint(k.p,k.n,15,k.team);const e=surf(k.p,k.n);splash(e,k.team,15);spray(e,UP,k.team,22,11);
     if(k===player){marker.visible=false;beep(140,0.3,'square',0.12);}
   }
@@ -694,6 +694,20 @@ function updateRemote(k,dt){ // ほかの端末が動かすマシン：届いた
   k.fly=r.fl&1?REMOTE_FLY:null;k.turbo=r.fl&2?1:0;k.wide=r.fl&4?1:0;if(r.fl&8){k.spin=1;k.spinRot+=dt*16;}else k.spin=k.spinRot=0;
 }
 const REMOTE_FLY={remote:true};
+/* 坑道：正面から入ると、同じ星の別の坑道から飛び出す */
+let gateTip=false;
+function inGate(k,r){
+  const p=k.p,x=wd(k.n.x-r.n.x,p.W),z=wd(k.n.z-r.n.z,p.W),along=x*r.dir.x+z*r.dir.z,side=x*r.dir.z-z*r.dir.x;
+  if(along<0||Math.abs(side)>5.2||k.f.dot(r.dir)>0||p.gates.length<2)return false;
+  k.n.x-=r.dir.z*side*.12;k.n.z+=r.dir.x*side*.12; // 入口の中央へ寄せる
+  if(along>4.5)return true;
+  const o=p.gates[(p.gates.indexOf(r)+1)%p.gates.length];
+  k.n.copy(o.n).addScaledVector(o.dir,13);k.f.copy(o.dir);k.pos.copy(k.n);k.q.copy(basisQ(UP,k.f));k.dist=0;k.turbo=Math.max(k.turbo,1.1);k.speed=Math.max(k.speed,BASE_SPEED*1.3);k.retarget=0;
+  paint(p,k.n,11,k.team);if(p===viewP){splash(surf(p,k.n),k.team,11);spray(surf(p,k.n,1),UP,k.team,18,11);}
+  if(k===player){gateTip=true;camQ.copy(k.q);camP.copy(k.pos);const e=$('fl');e.style.transition='none';e.style.background='#05060c';e.style.opacity=1;setTimeout(()=>{e.style.transition='opacity .3s';e.style.opacity=0;setTimeout(()=>{e.style.background='#cfe0ff';},320);},130);
+    toast(T('坑道を抜けた！','Through the mine!'),1.2);beep(180,.4,'sawtooth',.06);beep(520,.35,'triangle',.1);}
+  return true;
+}
 function updateKart(k,dt){
   if(!mine(k)){updateRemote(k,dt);return;}
   const want=k.ai?aiSteer(k,dt):(input.r?1:0)-(input.l?1:0);
@@ -706,7 +720,7 @@ function updateKart(k,dt){
   const target=k.spin>0?0:BASE_SPEED*k.skill*mul*(k.turbo>0?1.6:1);
   k.speed+=(target-k.speed)*Math.min(1,dt*(k.spin>0?5:2.4));
   k.n.addScaledVector(k.f,k.speed*dt);orient(k);
-  for(const r of p.rockList){const m=r.r+2.4;if(dist(p,k.n,r.n)<m){pushAway(k,r.n,m);k.speed*=0.95;if(k.ai)k.retarget=Math.min(k.retarget,0.5);}}
+  for(const r of p.rockList){const m=r.r+2.4;if(dist(p,k.n,r.n)<m){if(r.dir&&inGate(k,r))break;pushAway(k,r.n,m);k.speed*=0.95;if(k.ai)k.retarget=Math.min(k.retarget,0.5);}}
   k.pos.copy(k.n);k.q.copy(basisQ(UP,k.f));
   k.dist+=k.speed*dt;
   if(k.dist>1.6){k.dist=0;if(Math.random()<.5&&p===viewP)spray(surf(p,k.n),UP,k.team,1,6);paint(p,k.n,PAINT_R*(k.team===1?1.13:1)*(k.wide>0?2:1)*(k.turbo>0?1.2:1),k.team);}
@@ -806,6 +820,7 @@ function drawMap(){
   mg.putImageData(mImg,0,0);g.clearRect(0,0,216,216);g.drawImage(mc,O,O,S,S);g.lineWidth=5;g.strokeStyle='#fff';g.strokeRect(O,O,S,S);
   const at=n=>[O+S*(1-mod(n.x,p.W)/p.W),O+S*(1-mod(n.z,p.W)/p.W)],dot=(n,z,c,sq)=>{const[x,y]=at(n);g.fillStyle=c;g.strokeStyle='#07080f';g.lineWidth=4;g.beginPath();if(sq){g.moveTo(x,y-z);g.lineTo(x+z,y);g.lineTo(x,y+z);g.lineTo(x-z,y);g.closePath();}else g.arc(x,y,z,0,7);g.stroke();g.fill();};
   p.boxList.forEach(b=>{if(b.cool<=0)dot(b.n,4,'#fff');});
+  p.gates.forEach(a=>{dot(a.n,11,'#fff');dot(a.n,7,'#07080f');});
   p.pads.forEach(a=>{dot(a.n,15,'#07080f',1);dot(a.n,11,padHex(a.to.idx),1);});
   karts.forEach(o=>{if(o!==k&&!o.fly&&o.p===p)dot(o.n,8,TEAMS[o.team].hex);});
   const[x,y]=at(k.n);g.save();g.translate(x,y);g.rotate(Math.atan2(-k.f.x,k.f.z));g.fillStyle='#fff';g.strokeStyle='#07080f';g.lineWidth=5;g.beginPath();g.moveTo(0,-17);g.lineTo(13,12);g.lineTo(0,6);g.lineTo(-13,12);g.closePath();g.stroke();g.fill();g.restore();
@@ -878,7 +893,7 @@ function connect(first){
 }
 const NOSV=()=>T('オンライン用サーバーにつながりません。通信状況を確認してください',"Can't reach the online server. Please check your connection");
 const me0=()=>({rev:REV,sk:[sv.sb,sv.st],nm:uname});let uname='';
-const REV=1; // 景色・塗りの計算を変えたら上げる。版が違う端末どうしは同じ部屋に入れない
+const REV=2; // 景色・塗りの計算を変えたら上げる。版が違う端末どうしは同じ部屋に入れない
 const ERRS={ver:['ゲームの版が違います。両方とも開き直してください','Different game versions. Please reload both'],none:['その番号の部屋が見つかりません','No room with that code'],busy:['試合中です。終わるまで待ってください','A match is in progress. Please wait'],full:['満員です','That room is full']};
 function netRx(m){
   if(m.t==='err'&&m.c==='busy'&&net.want){const w=net.want;omsg(T('試合中です。終わったら自動で入ります…','Match in progress. You will join when it ends…'));setTimeout(()=>{if(net.want===w&&state==='title')netTx({t:'join',...me0(),code:w,team:player.team});},8000);return;}
@@ -1107,10 +1122,6 @@ if(newbie&&touchy){ // 携帯は「軽いタップ」でしか音を始められ
   c.position.set(p.W/2,90,-p.W*.1);c.lookAt(p.W/2,0,p.W/2);planets.forEach(q=>{q.grp.visible=q===p;q.globe.visible=q!==p;});
   try{renderer.setRenderTarget(rt);renderer.render(scene,c);}finally{renderer.setRenderTarget(null);planets.forEach((q,j)=>{q.grp.visible=vis[j][0];q.globe.visible=vis[j][1];});rt.dispose();}
   warm(i+1);},i?250:700);})(0);
-if(/[?&]snd\b/.test(location.search)){ // 音の調査用の表示（?snd を付けたときだけ）
-  const d=document.createElement('pre');d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:98;margin:0;padding:5px;background:#000c;color:#7dffb0;font:12px/1.35 monospace;pointer-events:none';document.body.append(d);
-  const lg=[];['touchend','click'].forEach(n=>addEventListener(n,()=>{const u=navigator.userActivation;lg.push(n[0]+(u?u.isActive?'+':'-':'?'));if(lg.length>10)lg.shift();},{capture:true,passive:true}));
-  setInterval(()=>{d.textContent='効果音 '+(actx?actx.state+' '+actx.currentTime.toFixed(1)+(aDead?' DEAD':''):'なし')+'\n曲 '+(mEl?(mEl.paused?'停止':'再生')+' '+mEl.currentTime.toFixed(1)+(mEl.error?' ERR'+mEl.error.code:'')+(mUrl?'':' 読込中'):(mSrc?'on':'off'))+'\n種類 '+(navigator.audioSession?navigator.audioSession.type+' '+(navigator.audioSession.state||''):'-')+'\n'+lg.join(' ');},250);}
 window.__pk={toRoom,get save(){return sv;},hit,dressAll,net,input,get el(){return mEl;},get dead(){return aDead;},get music(){return{buf:!!mBuf,on:!!mSrc,ctx:actx&&actx.state,rate:mSrc&&mSrc.playbackRate.value};},updateHud,rawPaint,renderer,set yaw(v){yaw=v;},hold(v){drag=v?0:null;},startHole,dist,get viewP(){return viewP;},camera,get holeP(){return holeP;},get player(){return player;},say:k=>say(k,'item'),karts,planets,launch,AREA,get state(){return state;},get time(){return timeLeft;},set time(v){timeLeft=v;}};
 })();
 </script>
